@@ -9,5 +9,5 @@ Interaktivní český průvodce 22 kartami Velké arkány Marseillského tarotu 
 - **Karta dne** — náhodný denní vhled s animací otočení karty.
 
 ## Kredity
-- Metodika a výklad: Alejandro Jodorowsky & Marianne Costa (*The Way of Tarot*).
-- Ilustrace karet: *CBD Tarot de Marseille* (Yoav Ben-Dov, podle Nicolase Convera 1760, Wikimedia Commons).
+- Metodika, výklad a 87 kruhových výřezů: Alejandro Jodorowsky & Marianne Costa (*The Way of Tarot*).
+- Ilustrace karet: restaurovaný *Tarot de Marseille* (Philippe Camoin & Alejandro Jodorowsky).
