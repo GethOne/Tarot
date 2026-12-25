@@ -237,6 +237,25 @@
     </div>
   </div>
 
+  <div id="card-zoom-modal" class="zoom-modal" hidden role="dialog" aria-modal="true" aria-label="Ostré zvětšení karty">
+    <div class="zoom-toolbar">
+      <div class="zoom-title" id="zoom-title">Detail karty</div>
+      <div class="zoom-controls">
+        <button class="zoom-btn" id="zoom-out" type="button" aria-label="Oddálit">−</button>
+        <span class="zoom-level" id="zoom-level">100 %</span>
+        <button class="zoom-btn" id="zoom-in" type="button" aria-label="Přiblížit">+</button>
+        <button class="zoom-btn" data-zoom-preset="1" type="button">1×</button>
+        <button class="zoom-btn" data-zoom-preset="2" type="button">2×</button>
+        <button class="zoom-btn" data-zoom-preset="3" type="button">3×</button>
+        <button class="zoom-btn zoom-close-btn" id="zoom-close" type="button" aria-label="Zavřít">✕</button>
+      </div>
+    </div>
+    <div class="zoom-viewport" id="zoom-viewport">
+      <img id="zoom-img" src="" alt="" draggable="false" />
+    </div>
+    <div class="zoom-hint">Táhni myší nebo prstem pro posun · Kolečko myši pro plynulý zoom · Dvojklik pro přiblížení/reset · Esc pro zavření</div>
+  </div>
+
   <script src="data/arcana.js"></script>
   <script src="data/optical.js"></script>
   <script src="data/details.js"></script>

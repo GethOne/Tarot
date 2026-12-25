@@ -1816,3 +1816,139 @@ img {
   font-weight: 700;
   color: var(--ink-soft);
 }
+
+/* ---------- Sharp Card Zoom Modal & Trigger ---------- */
+.detail-card-frame.zoomable {
+  position: relative;
+  cursor: zoom-in;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.detail-card-frame.zoomable:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 22px 48px rgba(30, 26, 22, 0.18);
+}
+
+.zoom-badge {
+  position: absolute;
+  bottom: 22px;
+  right: 22px;
+  background: rgba(30, 26, 22, 0.84);
+  color: #f6e7c4;
+  border: 1px solid rgba(212, 169, 82, 0.65);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+  backdrop-filter: blur(4px);
+}
+
+.zoom-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(18, 15, 12, 0.92);
+  backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  color: #fbf7ef;
+}
+
+.zoom-modal[hidden] {
+  display: none;
+}
+
+.zoom-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 18px;
+  background: rgba(28, 24, 20, 0.95);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.zoom-title {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 700;
+  color: #f6e7c4;
+}
+
+.zoom-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.zoom-btn {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fbf7ef;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  min-width: 36px;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.zoom-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: var(--gold);
+}
+
+.zoom-close-btn {
+  background: rgba(176, 48, 37, 0.35);
+  border-color: rgba(220, 90, 75, 0.6);
+  margin-left: 4px;
+}
+
+.zoom-close-btn:hover {
+  background: var(--vermilion);
+}
+
+.zoom-level {
+  font-size: 13px;
+  font-weight: 700;
+  min-width: 52px;
+  text-align: center;
+  color: #f6e7c4;
+}
+
+.zoom-viewport {
+  flex: 1;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  position: relative;
+}
+
+.zoom-viewport.dragging {
+  cursor: grabbing;
+}
+
+.zoom-viewport img {
+  max-height: calc(100vh - 120px);
+  max-width: 92vw;
+  border-radius: 10px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+  transform-origin: center center;
+  will-change: transform;
+  image-rendering: -webkit-optimize-contrast;
+}
+
+.zoom-hint {
+  text-align: center;
+  font-size: 12px;
+  color: rgba(251, 247, 239, 0.68);
+  padding: 8px 14px;
+  background: rgba(28, 24, 20, 0.9);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}

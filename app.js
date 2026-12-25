@@ -413,8 +413,9 @@
     root.innerHTML = `
       <div class="detail-layout">
         <aside class="detail-art-col">
-          <div class="detail-card-frame">
+          <div class="detail-card-frame zoomable" id="detail-card-zoom-trigger" role="button" tabindex="0" aria-label="Přiblížit kartu">
             <img src="${card.image}" alt="${escapeHtml(card.czechName)} (${escapeHtml(card.frenchName)})" />
+            <span class="zoom-badge">🔍 Přiblížit</span>
           </div>
 
           <button class="mirror-box" id="btn-open-mirror" type="button">
@@ -521,6 +522,17 @@
       </div>
     `;
 
+    const zoomTrigger = document.getElementById("detail-card-zoom-trigger");
+    if (zoomTrigger) {
+      zoomTrigger.addEventListener("click", () => openCardZoom(card));
+      zoomTrigger.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openCardZoom(card);
+        }
+      });
+    }
+
     document.getElementById("btn-open-mirror").addEventListener("click", () => {
       openCardDetail(mirror.id);
     });
@@ -562,6 +574,163 @@
     const counterEl = document.getElementById("lightbox-counter");
     if (counterEl) counterEl.textContent = `${activeLightboxIdx + 1} / ${list.length}`;
     lb.hidden = false;
+  }
+
+  // ---------- 2A. Sharp Card Zoom Modal ----------
+  const zoomState = {
+    scale: 1,
+    tx: 0,
+    ty: 0,
+    dragging: false,
+    moved: false,
+    startX: 0,
+    startY: 0,
+    originTx: 0,
+    originTy: 0
+  };
+
+  function clampZoom(s) {
+    return Math.min(4, Math.max(1, Math.round(s * 100) / 100));
+  }
+
+  function applyZoomTransform() {
+    const img = document.getElementById("zoom-img");
+    const lvl = document.getElementById("zoom-level");
+    if (zoomState.scale <= 1) {
+      zoomState.tx = 0;
+      zoomState.ty = 0;
+    }
+    if (img) {
+      img.style.transform = `translate(${zoomState.tx}px, ${zoomState.ty}px) scale(${zoomState.scale})`;
+    }
+    if (lvl) {
+      lvl.textContent = `${Math.round(zoomState.scale * 100)} %`;
+    }
+  }
+
+  function setZoomScale(nextScale) {
+    zoomState.scale = clampZoom(nextScale);
+    if (zoomState.scale <= 1) {
+      zoomState.tx = 0;
+      zoomState.ty = 0;
+    }
+    applyZoomTransform();
+  }
+
+  function openCardZoom(card) {
+    const modal = document.getElementById("card-zoom-modal");
+    const img = document.getElementById("zoom-img");
+    const title = document.getElementById("zoom-title");
+    if (!modal || !img) return;
+    img.src = card.image;
+    img.alt = `${card.czechName} (${card.frenchName})`;
+    if (title) {
+      title.textContent = `${card.numeral !== "—" ? card.numeral + " · " : ""}${card.czechName} (${card.frenchName})`;
+    }
+    zoomState.scale = 1;
+    zoomState.tx = 0;
+    zoomState.ty = 0;
+    applyZoomTransform();
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeCardZoom() {
+    const modal = document.getElementById("card-zoom-modal");
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    document.body.style.overflow = "";
+  }
+
+  function initCardZoomModal() {
+    const modal = document.getElementById("card-zoom-modal");
+    const viewport = document.getElementById("zoom-viewport");
+    const img = document.getElementById("zoom-img");
+    if (!modal || !viewport || !img) return;
+
+    const btnIn = document.getElementById("zoom-in");
+    const btnOut = document.getElementById("zoom-out");
+    const btnClose = document.getElementById("zoom-close");
+
+    if (btnIn) btnIn.addEventListener("click", () => setZoomScale(zoomState.scale + 0.5));
+    if (btnOut) btnOut.addEventListener("click", () => setZoomScale(zoomState.scale - 0.5));
+    if (btnClose) btnClose.addEventListener("click", closeCardZoom);
+
+    modal.querySelectorAll("[data-zoom-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const preset = Number(btn.dataset.zoomPreset);
+        if (preset === 1) {
+          zoomState.tx = 0;
+          zoomState.ty = 0;
+        }
+        setZoomScale(preset);
+      });
+    });
+
+    viewport.addEventListener(
+      "wheel",
+      (e) => {
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.25 : -0.25;
+        setZoomScale(zoomState.scale + delta);
+      },
+      { passive: false }
+    );
+
+    viewport.addEventListener("dblclick", (e) => {
+      e.preventDefault();
+      if (zoomState.scale > 1.2) {
+        zoomState.tx = 0;
+        zoomState.ty = 0;
+        setZoomScale(1);
+      } else {
+        setZoomScale(2.5);
+      }
+    });
+
+    viewport.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      zoomState.dragging = true;
+      zoomState.moved = false;
+      zoomState.startX = e.clientX;
+      zoomState.startY = e.clientY;
+      zoomState.originTx = zoomState.tx;
+      zoomState.originTy = zoomState.ty;
+      viewport.classList.add("dragging");
+      try {
+        viewport.setPointerCapture(e.pointerId);
+      } catch (_) {}
+    });
+
+    viewport.addEventListener("pointermove", (e) => {
+      if (!zoomState.dragging) return;
+      const dx = e.clientX - zoomState.startX;
+      const dy = e.clientY - zoomState.startY;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) zoomState.moved = true;
+      if (zoomState.scale > 1) {
+        zoomState.tx = zoomState.originTx + dx;
+        zoomState.ty = zoomState.originTy + dy;
+        applyZoomTransform();
+      }
+    });
+
+    const endDrag = (e) => {
+      if (!zoomState.dragging) return;
+      zoomState.dragging = false;
+      viewport.classList.remove("dragging");
+      try {
+        viewport.releasePointerCapture(e.pointerId);
+      } catch (_) {}
+    };
+
+    viewport.addEventListener("pointerup", endDrag);
+    viewport.addEventListener("pointercancel", endDrag);
+
+    viewport.addEventListener("click", (e) => {
+      if (e.target === viewport && !zoomState.moved) {
+        closeCardZoom();
+      }
+    });
   }
 
   // ---------- 2B. Optical Language & 3-Card Optical Reading ----------
@@ -1373,6 +1542,9 @@
 
     // Keyboard navigation in Detail view
     document.addEventListener("keydown", (e) => {
+      const zm = document.getElementById("card-zoom-modal");
+      const lbEl = document.getElementById("detail-lightbox");
+      if ((zm && !zm.hidden) || (lbEl && !lbEl.hidden)) return;
       if (state.view !== "detail") return;
       if (e.key === "ArrowLeft") {
         openCardDetail((state.currentCardId + ARCANA_DATA.length - 1) % ARCANA_DATA.length, { skipPush: true });
@@ -1416,8 +1588,26 @@
         if (e.target === lb) closeLb();
       });
     }
+
+    initCardZoomModal();
+
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeLb();
+      const zm = document.getElementById("card-zoom-modal");
+      if (e.key === "Escape") {
+        closeCardZoom();
+        closeLb();
+      } else if (zm && !zm.hidden) {
+        if (e.key === "+" || e.key === "=") {
+          e.preventDefault();
+          setZoomScale(zoomState.scale + 0.5);
+        } else if (e.key === "-" || e.key === "_") {
+          e.preventDefault();
+          setZoomScale(zoomState.scale - 0.5);
+        } else if (e.key === "0") {
+          e.preventDefault();
+          setZoomScale(1);
+        }
+      }
     });
   }
 
