@@ -72,7 +72,10 @@
     <!-- ==================== 2. DETAIL KARTY ==================== -->
     <section class="view" id="view-detail">
       <div class="detail-nav-bar">
-        <button class="btn" id="btn-back-guide" type="button">← Zpět na přehled</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button class="btn btn-gold" id="btn-back-guide" type="button">← Zpět na přehled</button>
+          <button class="btn" id="btn-detail-all-cards" type="button" style="display:none;">Přehled všech karet</button>
+        </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn" id="btn-prev-card" type="button">← Předchozí</button>
           <button class="btn" id="btn-mark-studied" type="button">Označit jako prostudované</button>
@@ -84,6 +87,7 @@
 
     <!-- ==================== 2B. OPTICKÝ JAZYK & 3-KARETNÍ VÝKLAD ==================== -->
     <section class="view" id="view-optical">
+      <div id="optical-back-bar" class="context-back-bar" hidden></div>
       <div class="section-head">
         <div>
           <h1>Optický jazyk: Barvy, směry a živé čtení</h1>

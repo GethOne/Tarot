@@ -17,7 +17,8 @@
     bestStreak: 0,
     quiz: null,
     drawnCardId: null,
-    isFlipped: false
+    isFlipped: false,
+    navStack: []
   };
 
   // ---------- Persistence ----------
@@ -109,8 +110,122 @@
     return ELEVEN_COLORS.find((c) => c.id === id) || ELEVEN_COLORS[0];
   }
 
+  function buildCurrentSnapshot() {
+    let label = "přehled arkán";
+    if (state.view === "detail") {
+      const c = getCard(state.currentCardId);
+      label = `kartu ${c.numeral !== "—" ? c.numeral + " · " : ""}${c.czechName}`;
+    } else if (state.view === "quiz") {
+      if (state.quiz && !state.quiz.finished) {
+        label = `rozdělanou zkoušku (${state.quiz.index + 1}/${state.quiz.questions.length})`;
+      } else if (state.quiz && state.quiz.finished) {
+        label = "vyhodnocení zkoušky";
+      } else {
+        label = "Zkoušku moudrosti";
+      }
+    } else if (state.view === "optical") {
+      if (state.opticalTab === "colors") label = "11 barev Tarotu";
+      else if (state.opticalTab === "rules") label = "pravidla orientace";
+      else label = "optický výklad (3 karty)";
+    } else if (state.view === "duets") {
+      label = "Dvojice & Zrcadla";
+    } else if (state.view === "draw") {
+      label = "Kartu dne";
+    }
+    return {
+      view: state.view,
+      label,
+      cardId: state.currentCardId,
+      opticalTab: state.opticalTab,
+      selectedColorId: state.selectedColorId
+    };
+  }
+
+  function pushNavSnapshot() {
+    const snap = buildCurrentSnapshot();
+    const top = state.navStack[state.navStack.length - 1];
+    if (
+      top &&
+      top.view === snap.view &&
+      top.cardId === snap.cardId &&
+      top.opticalTab === snap.opticalTab &&
+      top.label === snap.label
+    ) {
+      return;
+    }
+    state.navStack.push(snap);
+    if (state.navStack.length > 15) state.navStack.shift();
+  }
+
+  function updateQuizTabBadge() {
+    const tab = document.getElementById("tab-quiz");
+    if (!tab) return;
+    const hasActive = Boolean(state.quiz && !state.quiz.finished);
+    tab.innerHTML = hasActive
+      ? `Zkouška moudrosti<span class="quiz-dot" title="Máš rozdělanou zkoušku"></span>`
+      : "Zkouška moudrosti";
+  }
+
+  function updateBackUI() {
+    const top = state.navStack[state.navStack.length - 1];
+
+    // Detail view back button
+    const backBtn = document.getElementById("btn-back-guide");
+    const allCardsBtn = document.getElementById("btn-detail-all-cards");
+    if (backBtn) {
+      if (top) {
+        backBtn.textContent = `← Zpět na ${top.label}`;
+        backBtn.classList.toggle("btn-gold", top.view !== "guide");
+      } else {
+        backBtn.textContent = "← Zpět na přehled arkán";
+        backBtn.classList.remove("btn-gold");
+      }
+    }
+    if (allCardsBtn) {
+      allCardsBtn.style.display = top && top.view !== "guide" ? "inline-flex" : "none";
+    }
+
+    // Optical view contextual return bar
+    const optBar = document.getElementById("optical-back-bar");
+    if (optBar) {
+      if (state.view === "optical" && top && top.view !== "optical") {
+        optBar.hidden = false;
+        optBar.innerHTML = `
+          <button class="btn btn-gold" id="btn-optical-back" type="button">← Zpět na ${escapeHtml(top.label)}</button>
+          <span class="context-back-hint">Kdykoliv se můžeš vrátit přesně tam, odkud jsi přišel.</span>
+        `;
+        document.getElementById("btn-optical-back").addEventListener("click", goBack);
+      } else {
+        optBar.hidden = true;
+        optBar.innerHTML = "";
+      }
+    }
+  }
+
+  function goBack() {
+    const snap = state.navStack.pop();
+    if (!snap) {
+      switchView("guide");
+      return;
+    }
+    if (snap.view === "detail") {
+      openCardDetail(snap.cardId, { skipPush: true });
+      return;
+    }
+    if (snap.view === "optical") {
+      state.opticalTab = snap.opticalTab || "reading";
+      state.selectedColorId = snap.selectedColorId || null;
+      switchView("optical");
+      return;
+    }
+    switchView(snap.view);
+  }
+
   // ---------- View Routing ----------
-  function switchView(viewName) {
+  function switchView(viewName, opts) {
+    if (opts && opts.clearStack) {
+      state.navStack = [];
+    }
     state.view = viewName;
     document.querySelectorAll(".view").forEach((el) => el.classList.remove("active"));
     const target = document.getElementById(`view-${viewName}`);
@@ -124,8 +239,17 @@
     if (viewName === "guide") renderGuide();
     if (viewName === "optical") renderOptical();
     if (viewName === "duets") renderDuets();
-    if (viewName === "quiz" && !state.quiz) showQuizMenu();
+    if (viewName === "quiz") {
+      if (state.quiz) {
+        document.getElementById("quiz-menu").style.display = "none";
+        document.getElementById("quiz-active-container").style.display = "block";
+      } else {
+        showQuizMenu();
+      }
+    }
 
+    updateBackUI();
+    updateQuizTabBadge();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -269,7 +393,10 @@
   }
 
   // ---------- 2. Card Detail ----------
-  function openCardDetail(id) {
+  function openCardDetail(id, opts) {
+    if (!(opts && opts.skipPush) && (state.view !== "detail" || state.currentCardId !== id)) {
+      pushNavSnapshot();
+    }
     state.currentCardId = id;
     const card = getCard(id);
     const mirror = getCard(card.mirrorId);
@@ -399,6 +526,7 @@
 
     root.querySelectorAll("[data-jump-color]").forEach((btn) => {
       btn.addEventListener("click", () => {
+        pushNavSnapshot();
         state.opticalTab = "colors";
         state.selectedColorId = btn.dataset.jumpColor;
         updateOpticalTabUI();
@@ -857,11 +985,13 @@
       streak: 0,
       earnedXp: 0,
       answered: false,
+      finished: false,
       missedIds: []
     };
 
     document.getElementById("quiz-menu").style.display = "none";
     document.getElementById("quiz-active-container").style.display = "block";
+    updateQuizTabBadge();
     renderQuizQuestion();
   }
 
@@ -869,6 +999,7 @@
     state.quiz = null;
     document.getElementById("quiz-menu").style.display = "block";
     document.getElementById("quiz-active-container").style.display = "none";
+    updateQuizTabBadge();
   }
 
   function renderQuizQuestion() {
@@ -1033,6 +1164,7 @@
     const optBtn = document.getElementById("btn-quiz-open-optical");
     if (optBtn) {
       optBtn.addEventListener("click", () => {
+        pushNavSnapshot();
         state.opticalTab = "colors";
         switchView("optical");
       });
@@ -1041,6 +1173,8 @@
 
   function renderQuizSummary() {
     const qState = state.quiz;
+    if (qState) qState.finished = true;
+    updateQuizTabBadge();
     const container = document.getElementById("quiz-active-container");
     const pct = Math.round((qState.score / qState.questions.length) * 100);
 
@@ -1160,9 +1294,9 @@
     renderGuide();
 
     // Top nav
-    document.getElementById("brand-home").addEventListener("click", () => switchView("guide"));
+    document.getElementById("brand-home").addEventListener("click", () => switchView("guide", { clearStack: true }));
     document.querySelectorAll(".nav-tab").forEach((tab) => {
-      tab.addEventListener("click", () => switchView(tab.dataset.view));
+      tab.addEventListener("click", () => switchView(tab.dataset.view, { clearStack: true }));
     });
 
     // Continue journey button
@@ -1196,14 +1330,18 @@
     });
 
     // Detail controls
-    document.getElementById("btn-back-guide").addEventListener("click", () => switchView("guide"));
+    document.getElementById("btn-back-guide").addEventListener("click", goBack);
+    const allCardsBtn = document.getElementById("btn-detail-all-cards");
+    if (allCardsBtn) {
+      allCardsBtn.addEventListener("click", () => switchView("guide", { clearStack: true }));
+    }
     document.getElementById("btn-prev-card").addEventListener("click", () => {
       const prev = (state.currentCardId + ARCANA_DATA.length - 1) % ARCANA_DATA.length;
-      openCardDetail(prev);
+      openCardDetail(prev, { skipPush: true });
     });
     document.getElementById("btn-next-card").addEventListener("click", () => {
       const next = (state.currentCardId + 1) % ARCANA_DATA.length;
-      openCardDetail(next);
+      openCardDetail(next, { skipPush: true });
     });
     document.getElementById("btn-mark-studied").addEventListener("click", () => {
       if (state.studied.has(state.currentCardId)) {
@@ -1223,9 +1361,9 @@
     document.addEventListener("keydown", (e) => {
       if (state.view !== "detail") return;
       if (e.key === "ArrowLeft") {
-        openCardDetail((state.currentCardId + ARCANA_DATA.length - 1) % ARCANA_DATA.length);
+        openCardDetail((state.currentCardId + ARCANA_DATA.length - 1) % ARCANA_DATA.length, { skipPush: true });
       } else if (e.key === "ArrowRight") {
-        openCardDetail((state.currentCardId + 1) % ARCANA_DATA.length);
+        openCardDetail((state.currentCardId + 1) % ARCANA_DATA.length, { skipPush: true });
       }
     });
 

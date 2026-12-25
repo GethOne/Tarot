@@ -1730,3 +1730,38 @@ img {
   background: var(--ink);
   color: #fff;
 }
+
+/* ---------- Contextual Back Navigation Bar & Active Quiz Indicator ---------- */
+.context-back-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--gold-soft);
+  border: 1px solid var(--border-strong);
+  border-left: 4px solid var(--gold);
+  border-radius: var(--radius-md);
+  padding: 10px 16px;
+  margin-bottom: 18px;
+  animation: fadeUp 0.18s ease;
+}
+
+.context-back-bar[hidden] {
+  display: none;
+}
+
+.context-back-hint {
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.nav-tab .quiz-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold);
+  margin-left: 6px;
+  vertical-align: middle;
+}
