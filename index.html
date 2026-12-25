@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cesta Tarotu — Velká arkána podle Jodorowského &amp; Costy</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e1a16'/%3E%3Ctext x='50%25' y='56%25' text-anchor='middle' dominant-baseline='middle' font-family='Georgia,serif' font-size='26' font-weight='700' fill='%23f5e6c4'%3EXXI%3C/text%3E%3C/svg%3E" />
+  <meta name="description" content="Interaktivní průvodce Velkou arkánou Marseillského tarotu podle knihy Cesta Tarotu (Alejandro Jodorowsky &amp; Marianne Costa) v češtině s ilustracemi, popisy a kvízy." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="brand" id="brand-home" type="button" aria-label="Návrat na přehled Velké arkány">
+        <span class="brand-mark">XXI</span>
+        <span>
+          <div class="brand-title">Cesta Tarotu</div>
+          <div class="brand-sub">Velká arkána · Jodorowsky &amp; Costa</div>
+        </span>
+      </button>
+
+      <nav class="nav-tabs" aria-label="Hlavní navigace">
+        <button class="nav-tab active" data-view="guide" id="tab-guide" type="button">Průvodce arkánami</button>
+        <button class="nav-tab" data-view="duets" id="tab-duets" type="button">Dvojice &amp; Zrcadla</button>
+        <button class="nav-tab" data-view="quiz" id="tab-quiz" type="button">Zkouška moudrosti</button>
+        <button class="nav-tab" data-view="draw" id="tab-draw" type="button">Karta dne</button>
+      </nav>
+
+      <div class="progress-pill" id="header-progress">
+        <span>Prostudováno <strong id="studied-count">0</strong>/22</span>
+        <span>·</span>
+        <span class="rank-badge" id="user-rank">Poutník</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== 1. PRŮVODCE VELKOU ARKÁNOU ==================== -->
+    <section class="view active" id="view-guide">
+      <div class="section-head">
+        <div>
+          <h1>Architektura duše: 22 Velkých arkán</h1>
+          <p>
+            Objevuj restaurovaný Marseillský tarot (Camoin–Jodorowsky) jako živý optický jazyk.
+            Každá karta obsahuje esenci, skryté detaily kresby, význam ve výkladu i slavný monolog
+            <em>„Kdyby karta promluvila…“</em>.
+          </p>
+        </div>
+        <button class="btn btn-primary" id="btn-start-journey" type="button">Pokračovat ve studiu →</button>
+      </div>
+
+      <div class="controls-bar">
+        <div class="segmented" role="tablist" aria-label="Zobrazení karet">
+          <button class="seg-btn active" data-layout="all" type="button">Celá cesta (0–XXI)</button>
+          <button class="seg-btn" data-layout="series" type="button">Dvě desítkové řady (I–X vs XI–XX)</button>
+          <button class="seg-btn" data-layout="unstudied" type="button">Ještě neprostudované</button>
+        </div>
+
+        <div class="search-box">
+          <span class="search-icon">⌕</span>
+          <input id="search-input" type="search" placeholder="Hledat kartu, symbol nebo slovo…" aria-label="Hledat kartu" />
+        </div>
+      </div>
+
+      <div id="guide-content"></div>
+    </section>
+
+    <!-- ==================== 2. DETAIL KARTY ==================== -->
+    <section class="view" id="view-detail">
+      <div class="detail-nav-bar">
+        <button class="btn" id="btn-back-guide" type="button">← Zpět na přehled</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn" id="btn-prev-card" type="button">← Předchozí</button>
+          <button class="btn" id="btn-mark-studied" type="button">Označit jako prostudované</button>
+          <button class="btn btn-primary" id="btn-next-card" type="button">Další arkána →</button>
+        </div>
+      </div>
+      <div id="detail-root"></div>
+    </section>
+
+    <!-- ==================== 3. DVOJICE & ZRCADLA ==================== -->
+    <section class="view" id="view-duets">
+      <div class="section-head">
+        <div>
+          <h1>Tarot po dvou: Zrcadla desítkových řad</h1>
+          <p>
+            V knize <em>Cesta Tarotu</em> tvoří karty 1–10 (materiální a vědomý cyklus) a 11–20
+            (duchovní a nevědomý cyklus) přesné dvojice, které spolu vedou dialog. Blázen a Svět
+            pak celou mandalu rámují jako čistá energie a její dovršení.
+          </p>
+        </div>
+      </div>
+      <div class="duets-grid" id="duets-grid"></div>
+    </section>
+
+    <!-- ==================== 4. ZKOUŠKA MOUDROSTI (KVÍZ) ==================== -->
+    <section class="view" id="view-quiz">
+      <div class="section-head">
+        <div>
+          <h1>Zkouška moudrosti</h1>
+          <p>
+            Prověř své porozumění Velké arkáně čtyřmi různými způsoby — od naslouchání hlasu karet
+            přes optické detaily Marseillského tarotu až po párování zrcadel a životní situace.
+          </p>
+        </div>
+        <div class="progress-pill" style="display:flex;">
+          <span>XP: <strong id="quiz-xp-display">0</strong></span>
+          <span>·</span>
+          <span>Nejlepší série: <strong id="quiz-best-streak">0</strong></span>
+        </div>
+      </div>
+
+      <div id="quiz-menu">
+        <div class="quiz-modes-grid">
+          <button class="mode-card featured" data-mode="mixed" type="button">
+            <span class="mode-tag">Doporučeno · 10 otázek</span>
+            <h3>Smíšená zkouška Mistra</h3>
+            <p>Kombinuje všechny 4 disciplíny v jedné výpravě. Ideální test skutečného vhledu do knihy.</p>
+          </button>
+
+          <button class="mode-card" data-mode="voice" type="button">
+            <span class="mode-tag">Intuice · 6 otázek</span>
+            <h3>Kdo ke mně promlouvá?</h3>
+            <p>Přečti si úryvek z monologu „Kdyby karta promluvila…“ a poznej podle hlasu správnou arkánu.</p>
+          </button>
+
+          <button class="mode-card" data-mode="optical" type="button">
+            <span class="mode-tag">Optický jazyk · 7 otázek</span>
+            <h3>Optický detektiv</h3>
+            <p>Skryté detaily kresby a Jodorowského objevy: tři nohy stolu, vejce, oči na kolenou či prázdná kartuše.</p>
+          </button>
+
+          <button class="mode-card" data-mode="mirror" type="button">
+            <span class="mode-tag">Struktura · 6 otázek</span>
+            <h3>Zrcadlo desítek</h3>
+            <p>Která karta druhé řady (XI–XX) tvoří přímý protějšek k dané kartě první řady (I–X) — nebo naopak?</p>
+          </button>
+
+          <button class="mode-card" data-mode="scenario" type="button">
+            <span class="mode-tag">Praxe výkladu · 6 otázek</span>
+            <h3>Životní situace</h3>
+            <p>Přečti si krátký lidský příběh a vyber Velkou arkánu, která nejlépe vystihuje jeho jádro.</p>
+          </button>
+        </div>
+      </div>
+
+      <div id="quiz-active-container" style="display:none;"></div>
+    </section>
+
+    <!-- ==================== 5. KARTA DNE ==================== -->
+    <section class="view" id="view-draw">
+      <div class="section-head">
+        <div>
+          <h1>Karta dne — Tichý vhled</h1>
+          <p>
+            Zastav se na okamžik, polož si v duchu otázku a kliknutím na rub karty si vytáhni jednu
+            z 22 Velkých arkán s jejím poselstvím pro dnešní den.
+          </p>
+        </div>
+      </div>
+
+      <div class="draw-stage">
+        <div class="flip-scene" id="flip-scene" role="button" tabindex="0" aria-label="Otočit kartu dne">
+          <div class="flip-card" id="flip-card">
+            <div class="flip-face flip-back">
+              <div class="flip-back-inner">
+                <div class="flip-back-star">✦</div>
+                <div class="flip-back-text">Tarot de Marseille</div>
+                <div style="font-size:12px; opacity:0.8;">Klikni pro vytažení karty</div>
+              </div>
+            </div>
+            <div class="flip-face flip-front">
+              <img id="draw-card-img" src="assets/cards/00_le_mat.jpg" alt="Vytažená karta" />
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:20px;">
+          <button class="btn btn-primary" id="btn-draw-new" type="button">Vytáhnout kartu</button>
+          <button class="btn" id="btn-draw-open-detail" type="button" style="display:none;">Otevřít celý výklad karty →</button>
+        </div>
+
+        <div class="draw-result" id="draw-result"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="data/arcana.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
