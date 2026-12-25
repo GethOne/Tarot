@@ -327,6 +327,31 @@
             </ul>
           </section>
 
+          ${
+            (CARD_DETAILS[card.id] || []).length > 0
+              ? `
+          <section class="info-panel">
+            <h2>Výřezy z knihy (lupa na skryté symboly)</h2>
+            <p style="font-size:13.5px; color:var(--ink-muted); margin-bottom:6px;">
+              Původní kruhové výřezy z knihy <em>The Way of Tarot</em> — kliknutím na libovolný výřez si ho zvětšíš.
+            </p>
+            <div class="details-cutouts-grid">
+              ${CARD_DETAILS[card.id]
+                .map(
+                  (d, i) => `
+                <button class="detail-medallion-card" data-detail-idx="${i}" type="button">
+                  <img class="detail-medallion-img" src="${d.image}" alt="${escapeHtml(d.caption)}" loading="lazy" />
+                  <span class="detail-medallion-caption">${escapeHtml(d.caption)}</span>
+                </button>
+              `
+                )
+                .join("")}
+            </div>
+          </section>
+          `
+              : ""
+          }
+
           <section class="info-panel">
             <h2>Ve výkladu (světlo i stín)</h2>
             <p>${escapeHtml(card.inReading)}</p>
@@ -378,6 +403,19 @@
         state.selectedColorId = btn.dataset.jumpColor;
         updateOpticalTabUI();
         switchView("optical");
+      });
+    });
+
+    const dets = CARD_DETAILS[card.id] || [];
+    root.querySelectorAll("[data-detail-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const d = dets[Number(btn.dataset.detailIdx)];
+        if (!d) return;
+        const lb = document.getElementById("detail-lightbox");
+        document.getElementById("lightbox-img").src = d.image;
+        document.getElementById("lightbox-img").alt = d.caption;
+        document.getElementById("lightbox-caption").textContent = d.caption;
+        lb.hidden = false;
       });
     });
 
@@ -1208,6 +1246,22 @@
     document.getElementById("btn-draw-new").addEventListener("click", drawRandomCard);
     document.getElementById("btn-draw-open-detail").addEventListener("click", () => {
       if (state.drawnCardId !== null) openCardDetail(state.drawnCardId);
+    });
+
+    // Detail cutout lightbox close
+    const lb = document.getElementById("detail-lightbox");
+    const closeLb = () => {
+      if (lb) lb.hidden = true;
+    };
+    const lbCloseBtn = document.getElementById("lightbox-close");
+    if (lbCloseBtn) lbCloseBtn.addEventListener("click", closeLb);
+    if (lb) {
+      lb.addEventListener("click", (e) => {
+        if (e.target === lb) closeLb();
+      });
+    }
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeLb();
     });
   }
 
