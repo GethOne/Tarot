@@ -2337,4 +2337,165 @@ img {
   color: #f7cfc7;
 }
 
+/* ---------- Double Square Orientation Diagram & Compositions ---------- */
+.double-square-panel {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 22px 24px;
+  margin-bottom: 22px;
+  box-shadow: var(--shadow-sm);
+}
+
+.double-square-panel h2 {
+  font-family: var(--font-serif);
+  font-size: 25px;
+  margin: 0 0 8px;
+}
+
+.ds-axes-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--lapis);
+  margin: 14px 0 8px;
+  padding: 0 4px;
+}
+
+.ds-grid-wrap {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.ds-quadrant {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 15px 17px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ds-quadrant.sky {
+  background: linear-gradient(135deg, #f3f8fc 0%, #eef4fa 100%);
+  border-color: #c5d9ec;
+}
+
+.ds-quadrant.earth {
+  background: linear-gradient(135deg, #faf6ee 0%, #f3ecdd 100%);
+  border-color: #dfd0b5;
+}
+
+.ds-quad-pos {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+
+.ds-quad-axis {
+  font-family: var(--font-serif);
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.15;
+}
+
+.ds-quad-sym {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--lapis);
+}
+
+.ds-quad-desc {
+  font-size: 13.5px;
+  color: var(--ink-muted);
+  margin: 2px 0 0;
+}
+
+.ds-center-banner {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, #241f1a 0%, #372e25 100%);
+  color: #f6e7c4;
+  border: 1px solid var(--gold);
+  font-size: 13.5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.compositions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 18px;
+}
+
+.comp-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.comp-card h3 {
+  font-family: var(--font-serif);
+  font-size: 23px;
+  margin: 0;
+  line-height: 1.15;
+}
+
+.comp-diagram {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--bg);
+  border: 1px dashed var(--border-strong);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.comp-diagram-chip {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  padding: 4px 9px;
+}
+
+.comp-when {
+  font-size: 13px;
+  color: var(--ink-muted);
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 8px 11px;
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  .ds-grid-wrap {
+    grid-template-columns: 1fr;
+  }
+}
+
+
 

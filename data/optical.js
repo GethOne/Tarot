@@ -150,30 +150,31 @@ const ELEVEN_COLORS = [
 const ORIENTATION_RULES = {
   axes: [
     {
-      title: "Horizontální osa: Zleva doprava (Čas a polarita)",
+      title: "Horizontální osa: Vlevo (vnímavé) ↔ Vpravo (aktivní)",
       icon: "← · →",
       points: [
-        "Vlevo = Minulost, kořeny, co už bylo prožito, vnímavý (ženský) princip.",
-        "Uprostřed = Přítomnost, živý okamžik, ve kterém právě jednáš.",
-        "Vpravo = Budoucnost, čin, kam energie směřuje, aktivní (mužský) princip."
+        "Vlevo (sudá čísla) = Minulost, kořeny, matka, vnímavý (ženský) princip, to, co už bylo prožito a přijato.",
+        "Uprostřed = Přítomnost, živý okamžik a vědomý střed, ze kterého právě jednáš.",
+        "Vpravo (lichá čísla) = Budoucnost, čin, otec, aktivní (mužský) princip, kam energie míří a co tvoříš."
       ]
     },
     {
       title: "Vertikální osa: Nebe, Horizont a Země",
       icon: "↑ · ↓",
       points: [
-        "Nahoře (Nebe) = Duchovno, ideál, vědomí, nebeská tělesa (od XVI výš se nebe naplno otevírá).",
-        "Uprostřed (Horizont / Tělová) = Lidský svět, srdce, setkání Nebe a Země.",
-        "Dole (Země) = Hmota, tělo, instinkty, kořeny a úrodné podvědomí."
+        "Nahoře (Nebe) = Duchovno, ideál, vědomí, nebeská tělesa (od XVI výš se nebe nad postavami naplno otevírá).",
+        "Uprostřed (Horizont / Tělová) = Lidský svět, srdce, živé tělo jako místo setkání Nebe a Země.",
+        "Dole (Země) = Hmota, instinkty, kořeny, minulé generace a úrodné nevědomí."
       ]
     },
     {
-      title: "Směry pohledů postav (Optický dialog)",
+      title: "Směry pohledů a optický dialog",
       icon: "👁",
       points: [
-        "Pohled doleva (←): Postava se ohlíží do minulosti nebo naslouchá kartě nalevo od sebe.",
-        "Pohled doprava (→): Postava míří vpřed a předává svou energii kartě napravo.",
-        "Pohled zpříma (◉): Pouze několik karet (Spravedlnost, Slunce, Ďábel, Viselec, anděl Soudu) hledí přímo na tebe — jsou přímým zrcadlem v přítomnosti."
+        "Proti sobě (→ ←): Živý dialog, přitažlivost, spolupráce a vzájemné naslouchání.",
+        "Zády k sobě (← →): Konflikt, odvrácení, rozchod nebo nutnost zvolit jeden ze dvou směrů.",
+        "Stejným směrem (→ → / ← ←): Proud energie — jedna karta podporuje nebo postrkuje druhou vpřed, případně obě hledí ke kořenům.",
+        "Pohled zpříma (◉): Karty hledící přímo na tebe (Spravedlnost, Slunce, Ďábel, Viselec, anděl Soudu) jsou přímým zrcadlem v přítomnosti."
       ]
     },
     {
@@ -183,6 +184,109 @@ const ORIENTATION_RULES = {
         "Marseillský tarot píše IIII (4), VIIII (9), XIIII (14) a XVIIII (19) místo IV, IX, XIV, XIX.",
         "Odmítá odčítat (5−1); postupuje vždy sčítáním krok za krokem (1+1+1+1) — symbol neustálého růstu."
       ]
+    },
+    {
+      title: "Proč Jodorowsky nečte obrácené karty",
+      icon: "⇅",
+      points: [
+        "Každá karta má pevně dané Nebe nahoře a Zemi dole — obrácení vzhůru nohama by narušilo celý optický jazyk orientace.",
+        "Stinná stránka karty (blok, přebytek nebo nedostatek) se v Cestě Tarotu nečte z otočení karty, ale ze sousedních karet, směrů pohledů a otázky tazatele."
+      ]
+    },
+    {
+      title: "Zrcadlový efekt (Pravá a levá ruka postavy)",
+      icon: "🪞",
+      points: [
+        "Na kartu se díváš jako do zrcadla: naše levá strana odpovídá vnímavé oblasti karty, naše pravá strana aktivní oblasti.",
+        "Sleduj, co drží postava v pravé (aktivní) a co v levé (vnímavé) ruce — např. Mág drží minci k zemi a hůlku k nebi, Spravedlnost meč v pravé a váhy v levé."
+      ]
+    }
+  ],
+  doubleSquare: {
+    title: "Dvojitý čtverec — Orientační klíč karty XXI Svět",
+    intro: "V 1. části knihy Jodorowsky ukazuje, že karta XXI Svět funguje jako mapa prostoru celého Tarotu. Když přeložíš obdélník karty napůl svisle a vodorovně, vzniknou 4 kvadranty orientace kolem živého středu:",
+    quadrants: [
+      {
+        pos: "Vlevo nahoře",
+        axis: "Nebe · Vnímavé",
+        symbol: "Anděl · Poháry · Voda",
+        meaning: "Duchovní a citová vnímavost, láska, inspirace, přijetí milosti a vnitřní paměť srdce."
+      },
+      {
+        pos: "Vpravo nahoře",
+        axis: "Nebe · Aktivní",
+        symbol: "Orel · Meče · Vzduch",
+        meaning: "Aktivní intelekt, jasná myšlenka, slovo, vědomé rozhodnutí mířící do budoucnosti."
+      },
+      {
+        pos: "Vlevo dole",
+        axis: "Země · Vnímavé",
+        symbol: "Býk · Mince · Země",
+        meaning: "Hmotná základna, tělo, domov, zázemí, plodnost, kořeny a schopnost přijímat v realitě."
+      },
+      {
+        pos: "Vpravo dole",
+        axis: "Země · Aktivní",
+        symbol: "Lev · Hole · Oheň",
+        meaning: "Aktivní tvůrčí a sexuální energie, odvaha, vášeň, instinkt a konkrétní čin ve světě."
+      }
+    ],
+    centerNote: "Střed (Kvintesence — Tanečnice Světa XXI): Místo, kde se všechna čtyři centra i směry sjednocují v přítomném okamžiku."
+  },
+  compositions: [
+    {
+      id: "pair",
+      badge: "2 karty · Základní rozhovor",
+      title: "Dialog dvojice (A · B)",
+      diagram: ["A (Vlevo)", "↔", "B (Vpravo)"],
+      howItWorks: "Nejmenší možná kompozice: dvě karty vedle sebe tvoří dialog. Sleduj, zda se postavy dívají na sebe (→ ←), zády k sobě (← →), nebo zda číslo roste (vývoj) či klesá (návrat ke kořenům).",
+      whenToUse: "Ideální pro rychlé rozhodnutí, srovnání dvou možností nebo trénink optického čtení.",
+      tryMode: null
+    },
+    {
+      id: "trio-timeline",
+      badge: "3 karty · Dynamický příběh",
+      title: "Trojice: Časová osa a Věta (A · B · C)",
+      diagram: ["A · Kořen", "→", "B · Střed", "→", "C · Směr"],
+      howItWorks: "Podle Jodorowského právě u tří karet začíná skutečně živý výklad. Funguje buď jako časová osa (Minulost · Přítomnost · Budoucnost), nebo jako věta (Situace · Klíčová rada · Výsledek), případně jako drama (Protagonista · Prostředník · Výzva).",
+      whenToUse: "Nejlepší každodenní kompozice pro pochopení souvislostí a učení kombinací karet.",
+      tryMode: "timeline"
+    },
+    {
+      id: "trio-numerology",
+      badge: "3 karty · Numerologická kompozice",
+      title: "Numerologie trojice (A+B · B+C · Kvintesence)",
+      diagram: ["A + B (Vnímavé)", "·", "B + C (Aktivní)", "=", "A+B+C"],
+      howItWorks: "Jodorowsky učí sčítat čísla 3 vytažených karet: součet A + B odhaluje vnímavý (mateřský/minulý) vliv, součet B + C aktivní (otcovský/budoucí) vliv a celkový součet A + B + C (redukovaný na 1–21) ukazuje skrytou 4. kartu — Kvintesenci celého výkladu.",
+      whenToUse: "Když chceš pod povrchem tří karet objevit jejich skryté společné téma.",
+      tryMode: "advice"
+    },
+    {
+      id: "trio-drama",
+      badge: "3 karty · Psychologické drama",
+      title: "Protagonista · Prostředník · Antagonista",
+      diagram: ["A · Hrdina", "·", "B · Most", "·", "C · Výzva"],
+      howItWorks: "Karta A ukazuje tebe jako hlavního aktéra, karta C představuje překážku, protivníka nebo silnou výzvu, a středová karta B je klíčem a prostředníkem, jak oba póly vyřešit a spojit.",
+      whenToUse: "Skvělé pro vztahové napětí, vnitřní konflikty a hledání řešení sporu.",
+      tryMode: "drama"
+    },
+    {
+      id: "cross-world",
+      badge: "4 + 1 karet · Mapa Dvojitého čtverce",
+      title: "Kříž podle karty XXI Svět",
+      diagram: ["↑ Nebe (Ideál)", "← Vlevo · ◉ Střed · Vpravo →", "↓ Země (Kořen)"],
+      howItWorks: "Přenáší orientaci karty Svět přímo na stůl: vlevo leží minulost a vnímavá síla, vpravo budoucnost a čin, nahoře vědomý ideál (Nebe), dole nevědomé kořeny a hmota (Země) a uprostřed živý tazatel.",
+      whenToUse: "Pro hluboký celostní pohled na důležitou životní křižovatku.",
+      tryMode: null
+    },
+    {
+      id: "optical-flow",
+      badge: "Optická kompozice · Čtení očima",
+      title: "Kontinuita barev, linií a symetrie",
+      diagram: ["Barva / Řeka", "≈", "Rámování středu", "≈", "Výška (Nebe/Země)"],
+      howItWorks: "Dívej se na rozložené karty jako na jeden společný obraz: přelévá se modrá voda nebo červená energie přes všechny karty? Rámují krajní karty (1. a 3.) tu prostřední jako dva sloupy? Přechází výklad ze zemských karet (I–X) do nebeských (XVI–XXI)?",
+      whenToUse: "Vždy na začátku každého výkladu — dřív, než začneš přemýšlet nad jednotlivými významy.",
+      tryMode: "timeline"
     }
   ],
   centers: [

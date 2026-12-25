@@ -129,6 +129,7 @@
       }
     } else if (state.view === "optical") {
       if (state.opticalTab === "rules") label = "pravidla orientace";
+      else if (state.opticalTab === "compositions") label = "kompozice výkladů";
       else label = "11 barev Tarotu";
     } else if (state.view === "duets") {
       label = "Dvojice & Zrcadla";
@@ -879,7 +880,39 @@
     }
 
     if (state.opticalTab === "rules") {
+      const ds = ORIENTATION_RULES.doubleSquare;
       root.innerHTML = `
+        <section class="double-square-panel">
+          <h2>${escapeHtml(ds.title)}</h2>
+          <p style="margin:0; font-size:14px; color:var(--ink-muted);">${escapeHtml(ds.intro)}</p>
+
+          <div class="ds-axes-top">
+            <span>← Vlevo: Vnímavé · Ženské · Sudé · Minulost</span>
+            <span>↑ Nebe / ↓ Země</span>
+            <span>Vpravo: Aktivní · Mužské · Liché · Budoucnost →</span>
+          </div>
+
+          <div class="ds-grid-wrap">
+            ${ds.quadrants
+              .map(
+                (q, idx) => `
+              <div class="ds-quadrant ${idx < 2 ? "sky" : "earth"}">
+                <div class="ds-quad-pos">${escapeHtml(q.pos)}</div>
+                <div class="ds-quad-axis">${escapeHtml(q.axis)}</div>
+                <div class="ds-quad-sym">${escapeHtml(q.symbol)}</div>
+                <p class="ds-quad-desc">${escapeHtml(q.meaning)}</p>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+
+          <div class="ds-center-banner">
+            <span><strong>◉ ${escapeHtml(ds.centerNote)}</strong></span>
+            <button class="btn btn-gold" data-open-card="21" type="button" style="padding:5px 12px; font-size:12.5px;">Prohlédnout kartu XXI Svět →</button>
+          </div>
+        </section>
+
         <div class="rules-grid">
           ${ORIENTATION_RULES.axes
             .map(
@@ -918,6 +951,65 @@
           </div>
         </div>
       `;
+
+      root.querySelectorAll("[data-open-card]").forEach((btn) => {
+        btn.addEventListener("click", () => openCardDetail(Number(btn.dataset.openCard)));
+      });
+      return;
+    }
+
+    if (state.opticalTab === "compositions") {
+      root.innerHTML = `
+        <div class="info-panel" style="margin-bottom:20px;">
+          <h2>Kompozice výkladů podle Jodorowského &amp; Costy</h2>
+          <p>
+            V <em>Cestě Tarotu</em> není výklad jen seznamem jednotlivých karet — karty spolu tvoří <strong>kompozici</strong>
+            jako obrazy na plátně nebo postavy na jevišti. Vyber si tvar výkladu podle toho, jak hlubokou otázku řešíš,
+            a vyzkoušej si ho přímo ve <strong>Výkladu 3 karet</strong>.
+          </p>
+        </div>
+
+        <div class="compositions-grid">
+          ${ORIENTATION_RULES.compositions
+            .map(
+              (comp) => `
+            <article class="comp-card">
+              <div class="mode-tag">${escapeHtml(comp.badge)}</div>
+              <h3>${escapeHtml(comp.title)}</h3>
+              <div class="comp-diagram">
+                ${comp.diagram
+                  .map((part) =>
+                    part.length <= 2
+                      ? `<span>${escapeHtml(part)}</span>`
+                      : `<span class="comp-diagram-chip">${escapeHtml(part)}</span>`
+                  )
+                  .join("")}
+              </div>
+              <p style="margin:0; font-size:14px; color:var(--ink);">${escapeHtml(comp.howItWorks)}</p>
+              <p class="comp-when"><strong>Kdy použít:</strong> ${escapeHtml(comp.whenToUse)}</p>
+              ${
+                comp.tryMode
+                  ? `<div style="margin-top:auto; padding-top:4px;">
+                      <button class="btn btn-primary" data-try-comp="${escapeHtml(comp.tryMode)}" type="button" style="width:100%; justify-content:center;">
+                        Vyzkoušet tuto kompozici ve Výkladu →
+                      </button>
+                    </div>`
+                  : ""
+              }
+            </article>
+          `
+            )
+            .join("")}
+        </div>
+      `;
+
+      root.querySelectorAll("[data-try-comp]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.spreadMode = btn.dataset.tryComp;
+          state.drawTab = "spread";
+          switchView("draw", { clearStack: true });
+        });
+      });
       return;
     }
 
@@ -1357,14 +1449,41 @@
             { short: "2 · Výzva / Klíčová rada", lead: "Hlavní výzva a rada" },
             { short: "3 · Výsledek / Kam to vede", lead: "Možné vyústění" }
           ]
+        : mode === "drama"
+        ? [
+            { short: "1 · Protagonista (Hrdina)", lead: "Protagonista (ty / aktér)" },
+            { short: "2 · Prostředník (Klíč / Most)", lead: "Prostředník a řešení" },
+            { short: "3 · Antagonista (Výzva)", lead: "Antagonista / Protisíla" }
+          ]
         : [
             { short: "1 · Minulost / Kořeny (vlevo)", lead: "Kořeny a minulost" },
             { short: "2 · Přítomnost / Střed", lead: "Přítomný okamžik" },
             { short: "3 · Budoucnost / Směr (vpravo)", lead: "Budoucí směr" }
           ];
 
-    // 2. Numerological arc & progression (Jodorowsky's progressive numbering)
+    // 2. Numerological arc & progression (Jodorowsky's progressive numbering + A+B / B+C / Quintessence)
     const [n0, n1, n2] = ids;
+    const reduceArcanum = (num) => {
+      let x = num;
+      while (x > 21) {
+        x = String(x)
+          .split("")
+          .reduce((acc, d) => acc + Number(d), 0);
+      }
+      return x;
+    };
+    const leftSumCard = getCard(reduceArcanum(n0 + n1));
+    const rightSumCard = getCard(reduceArcanum(n1 + n2));
+    const quintCard = getCard(reduceArcanum(n0 + n1 + n2));
+    const numerologySums = {
+      leftRaw: n0 + n1,
+      leftCard: leftSumCard,
+      rightRaw: n1 + n2,
+      rightCard: rightSumCard,
+      totalRaw: n0 + n1 + n2,
+      quintCard
+    };
+
     let numArcTitle = "";
     let numArcText = "";
     if (n0 < n1 && n1 < n2) {
@@ -1439,6 +1558,8 @@
     const storyLead =
       mode === "advice"
         ? `Výchozí situace stojí na energii karty ${c0.czechName} (${c0.subtitle.toLowerCase()} — ${kw0}). Klíčovou výzvou a radou je zde ${c1.czechName} (${c1.subtitle.toLowerCase()} — ${kw1}), což otevírá cestu k výsledku v podobě karty ${c2.czechName} (${c2.subtitle.toLowerCase()} — ${kw2}).`
+        : mode === "drama"
+        ? `Jako hlavní aktér (protagonista) vstupuješ do děje s energií karty ${c0.czechName} (${c0.subtitle.toLowerCase()} — ${kw0}). Proti tobě stojí výzva či protisíla v podobě karty ${c2.czechName} (${c2.subtitle.toLowerCase()} — ${kw2}) a klíčovým prostředníkem, který oba póly spojuje a řeší, je ${c1.czechName} (${c1.subtitle.toLowerCase()} — ${kw1}).`
         : `Příběh vychází z kořenů karty ${c0.czechName} (${c0.subtitle.toLowerCase()} — ${kw0}), v přítomnosti se láme a zhmotňuje skrze kartu ${c1.czechName} (${c1.subtitle.toLowerCase()} — ${kw1}) a směřuje k naplnění v kartě ${c2.czechName} (${c2.subtitle.toLowerCase()} — ${kw2}).`;
 
     const opticalBridge = `Vizuální dynamika trojice spojuje ${p12.short.toLowerCase()} (${p12.symbol}) mezi 1. a 2. kartou s motivem „${p23.short.toLowerCase()}“ (${p23.symbol}) mezi 2. a 3. kartou.`;
@@ -1457,6 +1578,7 @@
       roles,
       numArcTitle,
       numArcText,
+      numerologySums,
       specialNotes,
       seriesNote,
       centerSummary,
@@ -1591,6 +1713,7 @@
         <div class="segmented" role="tablist" aria-label="Význam 3 pozic">
           <button class="seg-btn ${state.spreadMode === "timeline" ? "active" : ""}" data-spread-mode="timeline" type="button">Minulost · Přítomnost · Budoucnost</button>
           <button class="seg-btn ${state.spreadMode === "advice" ? "active" : ""}" data-spread-mode="advice" type="button">Situace · Rada · Výsledek</button>
+          <button class="seg-btn ${state.spreadMode === "drama" ? "active" : ""}" data-spread-mode="drama" type="button">Protagonista · Prostředník · Výzva</button>
         </div>
       </div>
 
@@ -1678,6 +1801,15 @@
           <ul class="symbol-list">
             <li><strong>${escapeHtml(syn.numArcTitle)}:</strong> ${escapeHtml(syn.numArcText)}</li>
             <li><strong>Rovnováha desítkových řad:</strong> ${escapeHtml(syn.seriesNote)}</li>
+            <li>
+              <strong>Numerologie trojice (Jodorowsky):</strong>
+              Vnímavý vliv (A+B = ${syn.numerologySums.leftRaw}) →
+              <button class="mini-arc-chip" data-open-card="${syn.numerologySums.leftCard.id}" type="button">${escapeHtml(syn.numerologySums.leftCard.numeral)} ${escapeHtml(syn.numerologySums.leftCard.czechName)}</button>,
+              aktivní vliv (B+C = ${syn.numerologySums.rightRaw}) →
+              <button class="mini-arc-chip" data-open-card="${syn.numerologySums.rightCard.id}" type="button">${escapeHtml(syn.numerologySums.rightCard.numeral)} ${escapeHtml(syn.numerologySums.rightCard.czechName)}</button>,
+              <strong>Kvintesence výkladu</strong> (A+B+C = ${syn.numerologySums.totalRaw}) →
+              <button class="mini-arc-chip" data-open-card="${syn.numerologySums.quintCard.id}" type="button">${escapeHtml(syn.numerologySums.quintCard.numeral)} ${escapeHtml(syn.numerologySums.quintCard.czechName)}</button>.
+            </li>
             ${syn.specialNotes.map((n) => `<li><strong>Klíčová arkána:</strong> ${escapeHtml(n)}</li>`).join("")}
           </ul>
         </section>
