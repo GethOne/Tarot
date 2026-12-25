@@ -469,6 +469,7 @@
                 <button class="detail-medallion-card" data-detail-idx="${i}" type="button">
                   <img class="detail-medallion-img" src="${d.image}" alt="${escapeHtml(d.caption)}" loading="lazy" />
                   <span class="detail-medallion-caption">${escapeHtml(d.caption)}</span>
+                  <span class="detail-medallion-hint">Výklad symbolu →</span>
                 </button>
               `
                 )
@@ -537,17 +538,30 @@
     const dets = CARD_DETAILS[card.id] || [];
     root.querySelectorAll("[data-detail-idx]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const d = dets[Number(btn.dataset.detailIdx)];
-        if (!d) return;
-        const lb = document.getElementById("detail-lightbox");
-        document.getElementById("lightbox-img").src = d.image;
-        document.getElementById("lightbox-img").alt = d.caption;
-        document.getElementById("lightbox-caption").textContent = d.caption;
-        lb.hidden = false;
+        showDetailLightbox(dets, Number(btn.dataset.detailIdx));
       });
     });
 
     switchView("detail");
+  }
+
+  let activeLightboxList = [];
+  let activeLightboxIdx = 0;
+
+  function showDetailLightbox(list, idx) {
+    if (!list || !list.length) return;
+    activeLightboxList = list;
+    activeLightboxIdx = ((idx % list.length) + list.length) % list.length;
+    const d = list[activeLightboxIdx];
+    const lb = document.getElementById("detail-lightbox");
+    document.getElementById("lightbox-img").src = d.image;
+    document.getElementById("lightbox-img").alt = d.caption;
+    document.getElementById("lightbox-caption").textContent = d.caption;
+    const noteEl = document.getElementById("lightbox-note");
+    if (noteEl) noteEl.textContent = d.note || "";
+    const counterEl = document.getElementById("lightbox-counter");
+    if (counterEl) counterEl.textContent = `${activeLightboxIdx + 1} / ${list.length}`;
+    lb.hidden = false;
   }
 
   // ---------- 2B. Optical Language & 3-Card Optical Reading ----------
@@ -1393,6 +1407,10 @@
     };
     const lbCloseBtn = document.getElementById("lightbox-close");
     if (lbCloseBtn) lbCloseBtn.addEventListener("click", closeLb);
+    const lbPrev = document.getElementById("lightbox-prev");
+    const lbNext = document.getElementById("lightbox-next");
+    if (lbPrev) lbPrev.addEventListener("click", () => showDetailLightbox(activeLightboxList, activeLightboxIdx - 1));
+    if (lbNext) lbNext.addEventListener("click", () => showDetailLightbox(activeLightboxList, activeLightboxIdx + 1));
     if (lb) {
       lb.addEventListener("click", (e) => {
         if (e.target === lb) closeLb();
