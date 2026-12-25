@@ -27,7 +27,7 @@
         <button class="nav-tab" data-view="optical" id="tab-optical" type="button">Optický jazyk</button>
         <button class="nav-tab" data-view="duets" id="tab-duets" type="button">Dvojice &amp; Zrcadla</button>
         <button class="nav-tab" data-view="quiz" id="tab-quiz" type="button">Zkouška moudrosti</button>
-        <button class="nav-tab" data-view="draw" id="tab-draw" type="button">Karta dne</button>
+        <button class="nav-tab" data-view="draw" id="tab-draw" type="button">Výklad &amp; Karta dne</button>
       </nav>
 
       <div class="progress-pill" id="header-progress">
@@ -85,24 +85,24 @@
       <div id="detail-root"></div>
     </section>
 
-    <!-- ==================== 2B. OPTICKÝ JAZYK & 3-KARETNÍ VÝKLAD ==================== -->
+    <!-- ==================== 2B. OPTICKÝ JAZYK ==================== -->
     <section class="view" id="view-optical">
       <div id="optical-back-bar" class="context-back-bar" hidden></div>
       <div class="section-head">
         <div>
-          <h1>Optický jazyk: Barvy, směry a živé čtení</h1>
+          <h1>Optický jazyk: Barvy, směry a 4 centra</h1>
           <p>
             Jodorowsky a Marianne Costa učí číst Marseillský tarot nejdříve očima — bez biflování
-            tabulek. Objev <strong>11 barev</strong>, <strong>pravidla orientace a pohledů</strong>,
-            <strong>4 lidská centra</strong> a vyzkoušej si <strong>optický výklad ze 3 karet</strong>.
+            tabulek. Objev <strong>11 barev</strong>, <strong>pravidla orientace a pohledů</strong>
+            a <strong>4 lidská centra</strong>.
           </p>
         </div>
+        <button class="btn btn-primary" id="btn-optical-goto-spread" type="button">Vyzkoušet výklad 3 karet →</button>
       </div>
 
       <div class="controls-bar">
         <div class="segmented" role="tablist" aria-label="Sekce optického jazyka">
-          <button class="seg-btn active" data-optical-tab="reading" type="button">Optický výklad (3 karty)</button>
-          <button class="seg-btn" data-optical-tab="colors" type="button">11 barev Tarotu</button>
+          <button class="seg-btn active" data-optical-tab="colors" type="button">11 barev Tarotu</button>
           <button class="seg-btn" data-optical-tab="rules" type="button">Směry, pohledy &amp; 4 centra</button>
         </div>
       </div>
@@ -185,40 +185,54 @@
       <div id="quiz-active-container" style="display:none;"></div>
     </section>
 
-    <!-- ==================== 5. KARTA DNE ==================== -->
+    <!-- ==================== 5. VÝKLAD & KARTA DNE ==================== -->
     <section class="view" id="view-draw">
       <div class="section-head">
         <div>
-          <h1>Karta dne — Tichý vhled</h1>
+          <h1>Výklad karet &amp; Karta dne</h1>
           <p>
-            Zastav se na okamžik, polož si v duchu otázku a kliknutím na rub karty si vytáhni jednu
-            z 22 Velkých arkán s jejím poselstvím a dnešním poetickým krokem.
+            Vytáhni si náhodnou trojici nebo si naklikej konkrétní karty, které jsi vytáhl v realitě.
+            Uvidíš <strong>vizuální (optický) výklad</strong> i <strong>celkovou syntézu kombinace</strong>,
+            aby ses mohl učit jejich významy a souvislosti — nebo si otoč jednu <strong>Kartu dne</strong>.
           </p>
         </div>
       </div>
 
-      <div class="draw-stage">
-        <div class="flip-scene" id="flip-scene" role="button" tabindex="0" aria-label="Otočit kartu dne">
-          <div class="flip-card" id="flip-card">
-            <div class="flip-face flip-back">
-              <div class="flip-back-inner">
-                <div class="flip-back-star">✦</div>
-                <div class="flip-back-text">Tarot de Marseille</div>
-                <div style="font-size:12px; opacity:0.8;">Klikni pro vytažení karty</div>
+      <div class="controls-bar">
+        <div class="segmented" role="tablist" aria-label="Režim výkladu">
+          <button class="seg-btn active" data-draw-tab="spread" type="button">Výklad 3 karet (náhodný i vlastní)</button>
+          <button class="seg-btn" data-draw-tab="daily" type="button">Karta dne (1 karta)</button>
+        </div>
+      </div>
+
+      <div id="draw-panel-spread">
+        <div id="spread-root"></div>
+      </div>
+
+      <div id="draw-panel-daily" hidden>
+        <div class="draw-stage">
+          <div class="flip-scene" id="flip-scene" role="button" tabindex="0" aria-label="Otočit kartu dne">
+            <div class="flip-card" id="flip-card">
+              <div class="flip-face flip-back">
+                <div class="flip-back-inner">
+                  <div class="flip-back-star">✦</div>
+                  <div class="flip-back-text">Tarot de Marseille</div>
+                  <div style="font-size:12px; opacity:0.8;">Klikni pro vytažení karty</div>
+                </div>
+              </div>
+              <div class="flip-face flip-front">
+                <img id="draw-card-img" src="assets/cards/00_le_mat.jpg" alt="Vytažená karta" />
               </div>
             </div>
-            <div class="flip-face flip-front">
-              <img id="draw-card-img" src="assets/cards/00_le_mat.jpg" alt="Vytažená karta" />
-            </div>
           </div>
-        </div>
 
-        <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:20px;">
-          <button class="btn btn-primary" id="btn-draw-new" type="button">Vytáhnout kartu</button>
-          <button class="btn" id="btn-draw-open-detail" type="button" style="display:none;">Otevřít celý výklad karty →</button>
-        </div>
+          <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:20px;">
+            <button class="btn btn-primary" id="btn-draw-new" type="button">Vytáhnout kartu</button>
+            <button class="btn" id="btn-draw-open-detail" type="button" style="display:none;">Otevřít celý výklad karty →</button>
+          </div>
 
-        <div class="draw-result" id="draw-result"></div>
+          <div class="draw-result" id="draw-result"></div>
+        </div>
       </div>
     </section>
   </main>

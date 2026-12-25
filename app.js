@@ -7,9 +7,13 @@
   const state = {
     view: "guide",
     layout: "all", // 'all' | 'series' | 'unstudied'
-    opticalTab: "reading", // 'reading' | 'colors' | 'rules'
+    opticalTab: "colors", // 'colors' | 'rules'
     selectedColorId: null,
-    spreadIds: [0, 8, 21], // Výchozí 3-karetní optický výklad (Blázen · Spravedlnost · Svět)
+    drawTab: "spread", // 'spread' | 'daily'
+    spreadMode: "timeline", // 'timeline' | 'advice'
+    spreadIds: [0, 8, 21], // Výchozí 3-karetní výklad (Blázen · Spravedlnost · Svět)
+    pickerOpen: false,
+    pickerSlot: 0,
     search: "",
     currentCardId: 0,
     studied: new Set(),
@@ -124,19 +128,19 @@
         label = "Zkoušku moudrosti";
       }
     } else if (state.view === "optical") {
-      if (state.opticalTab === "colors") label = "11 barev Tarotu";
-      else if (state.opticalTab === "rules") label = "pravidla orientace";
-      else label = "optický výklad (3 karty)";
+      if (state.opticalTab === "rules") label = "pravidla orientace";
+      else label = "11 barev Tarotu";
     } else if (state.view === "duets") {
       label = "Dvojice & Zrcadla";
     } else if (state.view === "draw") {
-      label = "Kartu dne";
+      label = state.drawTab === "daily" ? "Kartu dne" : "výklad 3 karet";
     }
     return {
       view: state.view,
       label,
       cardId: state.currentCardId,
       opticalTab: state.opticalTab,
+      drawTab: state.drawTab,
       selectedColorId: state.selectedColorId
     };
   }
@@ -149,6 +153,7 @@
       top.view === snap.view &&
       top.cardId === snap.cardId &&
       top.opticalTab === snap.opticalTab &&
+      top.drawTab === snap.drawTab &&
       top.label === snap.label
     ) {
       return;
@@ -213,9 +218,14 @@
       return;
     }
     if (snap.view === "optical") {
-      state.opticalTab = snap.opticalTab || "reading";
+      state.opticalTab = snap.opticalTab || "colors";
       state.selectedColorId = snap.selectedColorId || null;
       switchView("optical");
+      return;
+    }
+    if (snap.view === "draw") {
+      state.drawTab = snap.drawTab || "spread";
+      switchView("draw");
       return;
     }
     switchView(snap.view);
@@ -239,6 +249,7 @@
     if (viewName === "guide") renderGuide();
     if (viewName === "optical") renderOptical();
     if (viewName === "duets") renderDuets();
+    if (viewName === "draw") renderDrawView();
     if (viewName === "quiz") {
       if (state.quiz) {
         document.getElementById("quiz-menu").style.display = "none";
@@ -895,139 +906,10 @@
       return;
     }
 
-    // Default tab: 3-Card Optical Reading Simulator
-    const [id0, id1, id2] = state.spreadIds;
-    const c0 = getCard(id0);
-    const c1 = getCard(id1);
-    const c2 = getCard(id2);
-    const p12 = describePairOptical(id0, id1);
-    const p23 = describePairOptical(id1, id2);
-
-    // Dominant colors across the 3 drawn cards
-    const colorCounts = {};
-    [id0, id1, id2].forEach((id) => {
-      CARD_OPTICAL[id].colors.forEach((cid) => {
-        colorCounts[cid] = (colorCounts[cid] || 0) + 1;
-      });
-    });
-    const topColors = Object.entries(colorCounts)
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 4)
-      .map(([cid, count]) => ({ col: getColor(cid), count }));
-
-    // Series balance
-    const firstCount = [c0, c1, c2].filter((c) => c.series === "first").length;
-    const secondCount = [c0, c1, c2].filter((c) => c.series === "second").length;
-    let seriesNote = "Vyvážený dialog mezi vnějším (hmotným) a vnitřním (hlubinným) světem.";
-    if (firstCount >= 2) seriesNote = "Převládá 1. desítková řada (I–X): těžiště výkladu je v konkrétních činech, vztazích a hmotné realitě.";
-    else if (secondCount >= 2) seriesNote = "Převládá 2. desítková řada (XI–XX): výklad se dotýká hlubokého nevědomí, proměny a duchovní cesty.";
-
-    const optionsHtml = (selectedId) =>
-      ARCANA_DATA.map(
-        (c) => `<option value="${c.id}" ${c.id === selectedId ? "selected" : ""}>${escapeHtml(c.numeral)} ${escapeHtml(c.czechName)}</option>`
-      ).join("");
-
-    const slotHtml = (posLabel, card, slotIdx) => {
-      const opt = CARD_OPTICAL[card.id];
-      return `
-        <div class="spread-slot">
-          <div class="spread-pos-label">${posLabel}</div>
-          <img src="${card.image}" alt="${escapeHtml(card.czechName)}" data-open-card="${card.id}" title="Klikni pro detail karty" />
-          <span class="gaze-pill">
-            <span class="gaze-arrow">${escapeHtml(opt.gazeArrow)}</span>
-            <span>${escapeHtml(opt.gazeLabel.split(" (")[0])}</span>
-          </span>
-          <select class="spread-select" data-slot="${slotIdx}" aria-label="${posLabel}">
-            ${optionsHtml(card.id)}
-          </select>
-        </div>
-      `;
-    };
-
-    root.innerHTML = `
-      <div class="spread-toolbar">
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-primary" id="btn-spread-random" type="button">✦ Vytáhnout náhodné 3 karty</button>
-          <button class="btn" id="btn-spread-demo-fw" type="button">Ukázka: Blázen → Svět</button>
-          <button class="btn" id="btn-spread-demo-wf" type="button">Prohodit: Svět → Blázen</button>
-        </div>
-        <span style="font-size:12.5px; color:var(--ink-muted);">Tip: libovolnou kartu můžeš změnit v roletce nebo kliknutím otevřít její detail.</span>
-      </div>
-
-      <div class="spread-stage">
-        ${slotHtml("1 · Minulost / Kořeny (vlevo)", c0, 0)}
-        <div class="spread-connector">
-          <span>${p12.symbol}</span>
-          <small>${escapeHtml(p12.short)}</small>
-        </div>
-        ${slotHtml("2 · Přítomnost / Střed", c1, 1)}
-        <div class="spread-connector">
-          <span>${p23.symbol}</span>
-          <small>${escapeHtml(p23.short)}</small>
-        </div>
-        ${slotHtml("3 · Budoucnost / Směr (vpravo)", c2, 2)}
-      </div>
-
-      <div class="optical-analysis-grid">
-        <section class="info-panel">
-          <h2>Optický dialog pohledů</h2>
-          <ul class="symbol-list">
-            <li><strong>Mezi 1. a 2. kartou:</strong> ${escapeHtml(p12.text)}</li>
-            <li><strong>Mezi 2. a 3. kartou:</strong> ${escapeHtml(p23.text)}</li>
-            <li><strong>Rovnováha řad:</strong> ${escapeHtml(seriesNote)}</li>
-          </ul>
-        </section>
-
-        <section class="info-panel">
-          <h2>Barevná dominance výkladu</h2>
-          <p style="margin-bottom:12px; font-size:13.5px; color:var(--ink-muted);">
-            Které barvy z 11barevné škály propojují tyto 3 karty a nesou hlavní atmosféru?
-          </p>
-          <div style="display:flex; flex-direction:column; gap:10px;">
-            ${topColors
-              .map(
-                ({ col, count }) => `
-              <div style="display:flex; gap:10px; align-items:flex-start;">
-                <span class="color-swatch-dot" style="width:18px; height:18px; margin-top:3px; background:${col.hex}; border:1px solid ${col.border};"></span>
-                <div style="font-size:13.5px;">
-                  <strong>${escapeHtml(col.name)}</strong> <span style="color:var(--ink-soft);">(${count}× ve výkladu)</span> — ${escapeHtml(col.positive)}
-                </div>
-              </div>
-            `
-              )
-              .join("")}
-          </div>
-        </section>
-      </div>
-
-      <section class="poetic-panel" style="margin-top:16px;">
-        <h2>Poetický krok pro tento výklad (podle středové karty ${escapeHtml(c1.czechName)})</h2>
-        <p>${escapeHtml(CARD_OPTICAL[c1.id].poeticAct)}</p>
-      </section>
-    `;
-
-    document.getElementById("btn-spread-random").addEventListener("click", () => {
-      state.spreadIds = shuffle(ARCANA_DATA.map((c) => c.id)).slice(0, 3);
-      renderOptical();
-    });
-    document.getElementById("btn-spread-demo-fw").addEventListener("click", () => {
-      state.spreadIds = [0, 8, 21];
-      renderOptical();
-    });
-    document.getElementById("btn-spread-demo-wf").addEventListener("click", () => {
-      state.spreadIds = [21, 13, 0];
-      renderOptical();
-    });
-    root.querySelectorAll(".spread-select").forEach((sel) => {
-      sel.addEventListener("change", (e) => {
-        const idx = Number(e.target.dataset.slot);
-        state.spreadIds[idx] = Number(e.target.value);
-        renderOptical();
-      });
-    });
-    root.querySelectorAll("[data-open-card]").forEach((el) => {
-      el.addEventListener("click", () => openCardDetail(Number(el.dataset.openCard)));
-    });
+    // Fallback: ensure colors tab is shown if opticalTab is unrecognized
+    state.opticalTab = "colors";
+    updateOpticalTabUI();
+    renderOptical();
   }
 
   // ---------- 3. Duets ----------
@@ -1412,7 +1294,496 @@
     });
   }
 
-  // ---------- 5. Daily Card Draw ----------
+  // ---------- 5. Readings (3-Card Spread + Daily Card) ----------
+  function updateDrawTabUI() {
+    document.querySelectorAll("[data-draw-tab]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.drawTab === state.drawTab);
+    });
+    const spreadPanel = document.getElementById("draw-panel-spread");
+    const dailyPanel = document.getElementById("draw-panel-daily");
+    if (spreadPanel) spreadPanel.hidden = state.drawTab !== "spread";
+    if (dailyPanel) dailyPanel.hidden = state.drawTab !== "daily";
+  }
+
+  function renderDrawView() {
+    updateDrawTabUI();
+    if (state.drawTab === "spread") {
+      renderSpread();
+    }
+  }
+
+  function findDuetsInSpread(ids) {
+    const found = [];
+    const pairs = [
+      [ids[0], ids[1], "1. a 2. karta"],
+      [ids[1], ids[2], "2. a 3. karta"],
+      [ids[0], ids[2], "1. a 3. karta (rámec výkladu)"]
+    ];
+    pairs.forEach(([a, b, where]) => {
+      if (a === b) return;
+      const duet = DUETS_DATA.find((d) => (d.a === a && d.b === b) || (d.a === b && d.b === a));
+      if (duet && !found.some((f) => f.duet === duet)) {
+        found.push({ duet, where });
+      }
+    });
+    return found;
+  }
+
+  function analyzeSpreadCombination(c0, c1, c2, p12, p23, mode) {
+    const cards = [c0, c1, c2];
+    const ids = [c0.id, c1.id, c2.id];
+    const hasDuplicate = new Set(ids).size < 3;
+
+    // 1. Role labels by spread mode
+    const roles =
+      mode === "advice"
+        ? [
+            { short: "1 · Situace / Jádro", lead: "Výchozí situace" },
+            { short: "2 · Výzva / Klíčová rada", lead: "Hlavní výzva a rada" },
+            { short: "3 · Výsledek / Kam to vede", lead: "Možné vyústění" }
+          ]
+        : [
+            { short: "1 · Minulost / Kořeny (vlevo)", lead: "Kořeny a minulost" },
+            { short: "2 · Přítomnost / Střed", lead: "Přítomný okamžik" },
+            { short: "3 · Budoucnost / Směr (vpravo)", lead: "Budoucí směr" }
+          ];
+
+    // 2. Numerological arc & progression (Jodorowsky's progressive numbering)
+    const [n0, n1, n2] = ids;
+    let numArcTitle = "";
+    let numArcText = "";
+    if (n0 < n1 && n1 < n2) {
+      numArcTitle = `Vzestupný oblouk (${c0.numeral} → ${c1.numeral} → ${c2.numeral})`;
+      numArcText =
+        "Čísla karet plynule rostou zleva doprava. V Jodorowského čtení to značí přirozený vývoj, zrání a pohyb vpřed — situace má jasnou dynamiku růstu a nese tě k vyšší úrovni vědomí.";
+    } else if (n0 > n1 && n1 > n2) {
+      numArcTitle = `Sestupný oblouk (${c0.numeral} → ${c1.numeral} → ${c2.numeral})`;
+      numArcText =
+        "Čísla klesají směrem doprava. Nejde o neúspěch, ale o pozvání vrátit se k pevnějším základům, zjednodušit věci a dořešit dřívější vývojovou lekci dříve, než vykročíš dál.";
+    } else if (n1 > n0 && n1 > n2) {
+      numArcTitle = `Vrchol uprostřed (${c0.numeral} ↗ ${c1.numeral} ↘ ${c2.numeral})`;
+      numArcText =
+        `Nejvyšší číslo leží na středové kartě ${c1.czechName}. Přítomnost nebo klíčový moment představuje bod kulminace a nejintenzivnější proměny, po které následuje zklidnění a ukotvení v kartě ${c2.czechName}.`;
+    } else if (n1 < n0 && n1 < n2) {
+      numArcTitle = `Zastavení u kořene a nový vzlet (${c0.numeral} ↘ ${c1.numeral} ↗ ${c2.numeral})`;
+      numArcText =
+        `Středová karta ${c1.czechName} tě nejprve vrací k podstatnému základu či vnitřní očistě, aby se mohla naplno rozvinout vyšší energie karty ${c2.czechName}.`;
+    } else {
+      numArcTitle = `Zrcadlení čísel (${c0.numeral} · ${c1.numeral} · ${c2.numeral})`;
+      numArcText = hasDuplicate
+        ? "Ve výkladu se opakuje stejná arkána — pro reálný výklad z jednoho balíčku vyber 3 různé karty, aby kombinace ukázala skutečný dialog."
+        : "Čísla se v této trojici vyvažují a ukazují, že děj neprobíhá lineárně, ale ve spirále návratů a skoků.";
+    }
+
+    // Special notes for Fool (0), World (21), and First vs Second decimal series
+    const specialNotes = [];
+    if (ids.includes(0)) {
+      const posFool = ids.indexOf(0);
+      if (posFool === 0) specialNotes.push("Blázen (bez čísla) na začátku vnáší čistý, nespoutaný impuls a odvahu vykročit do neznáma.");
+      else if (posFool === 1) specialNotes.push("Blázen uprostřed funguje jako silný zdroj energie — roztáčí celou situaci a uvolňuje zablokované místo.");
+      else specialNotes.push("Blázen na konci otevírá situaci do naprosté svobody — nic není uzavřeno, čeká tě úplně nová etapa.");
+    }
+    if (ids.includes(21)) {
+      const posWorld = ids.indexOf(21);
+      if (posWorld === 2) specialNotes.push("Svět (XXI) na závěru je silným znamením celistvosti, naplnění a úspěšného završení cyklu.");
+      else specialNotes.push("Přítomnost Světa (XXI) připomíná, že se dotýkáš dokončeného celku a hledáš, jak ho uvést do pohybu dál.");
+    }
+
+    const firstCount = cards.filter((c) => c.series === "first").length;
+    const secondCount = cards.filter((c) => c.series === "second").length;
+    let seriesNote = "Vyvážený dialog mezi 1. řadou (I–X, hmotný a vědomý svět) a 2. řadou (XI–XX, hlubinná proměna a duchovní cesta).";
+    if (firstCount === 3) {
+      seriesNote = "Všechny 3 karty patří do 1. desítkové řady (I–X): výklad je silně uzemněný v praktickém životě, vztazích, rozhodnutích a konkrétních činech.";
+    } else if (secondCount === 3) {
+      seriesNote = "Všechny 3 karty patří do 2. desítkové řady (XI–XX): jde o hluboký vnitřní, psychologický a duchovní proces proměny přesahující běžnou každodennost.";
+    } else if (firstCount === 2) {
+      seriesNote = "Převládá 1. desítková řada (I–X): těžiště je v konkrétních činech a hmotné realitě, s jedním hlubším podtónem.";
+    } else if (secondCount === 2) {
+      seriesNote = "Převládá 2. desítková řada (XI–XX): výklad se dotýká hlubokého nevědomí, transformace a duchovního zrání.";
+    }
+
+    // 3. Four Human Centers analysis
+    const centerCounts = {};
+    cards.forEach((c) => {
+      const ct = CARD_OPTICAL[c.id].center;
+      centerCounts[ct] = (centerCounts[ct] || 0) + 1;
+    });
+    const centerEntries = Object.entries(centerCounts).sort((a, b) => b[1] - a[1]);
+    let centerSummary = "";
+    if (centerEntries[0][1] >= 2) {
+      centerSummary = `Ve výkladu výrazně dominuje centrum „${centerEntries[0][0]}“ (${centerEntries[0][1]} ze 3 karet). Právě tady leží hlavní téma i energie celé kombinace.`;
+    } else {
+      centerSummary = `Každá karta zapojuje jiné lidské centrum (${centerEntries.map(([k]) => k).join(" · ")}). Výklad tak působí celistvě na více rovinách najednou.`;
+    }
+
+    // 4. Narrative synthesis linking all 3 cards + optical flow
+    const kw0 = c0.keywords.slice(0, 2).join(" a ").toLowerCase();
+    const kw1 = c1.keywords.slice(0, 2).join(" a ").toLowerCase();
+    const kw2 = c2.keywords.slice(0, 2).join(" a ").toLowerCase();
+
+    const storyLead =
+      mode === "advice"
+        ? `Výchozí situace stojí na energii karty ${c0.czechName} (${c0.subtitle.toLowerCase()} — ${kw0}). Klíčovou výzvou a radou je zde ${c1.czechName} (${c1.subtitle.toLowerCase()} — ${kw1}), což otevírá cestu k výsledku v podobě karty ${c2.czechName} (${c2.subtitle.toLowerCase()} — ${kw2}).`
+        : `Příběh vychází z kořenů karty ${c0.czechName} (${c0.subtitle.toLowerCase()} — ${kw0}), v přítomnosti se láme a zhmotňuje skrze kartu ${c1.czechName} (${c1.subtitle.toLowerCase()} — ${kw1}) a směřuje k naplnění v kartě ${c2.czechName} (${c2.subtitle.toLowerCase()} — ${kw2}).`;
+
+    const opticalBridge = `Vizuální dynamika trojice spojuje ${p12.short.toLowerCase()} (${p12.symbol}) mezi 1. a 2. kartou s motivem „${p23.short.toLowerCase()}“ (${p23.symbol}) mezi 2. a 3. kartou.`;
+
+    // 5. Duets detected
+    const duetsFound = findDuetsInSpread(ids);
+
+    // 6. Study questions for the user to practice reading combinations
+    const studyQuestions = [
+      `Co si z kořene karty ${c0.czechName} („${c0.keywords[0]}“) bereš s sebou do přítomné lekce karty ${c1.czechName}?`,
+      `Jak se mění tón výkladu při pohledu na přechod ${c1.czechName} → ${c2.czechName} (${p23.symbol} ${p23.short.toLowerCase()}) — podporují se jejich pohledy, nebo mezi nimi vzniká tvůrčí napětí?`,
+      `Který z těchto tří hlasů — ${c0.czechName}, ${c1.czechName}, nebo ${c2.czechName} — v tobě dnes vyvolává nejsilnější emoci (přitažlivost nebo odpor)?`
+    ];
+
+    return {
+      roles,
+      numArcTitle,
+      numArcText,
+      specialNotes,
+      seriesNote,
+      centerSummary,
+      centerEntries,
+      storyLead,
+      opticalBridge,
+      duetsFound,
+      studyQuestions
+    };
+  }
+
+  function renderSpread() {
+    const root = document.getElementById("spread-root");
+    if (!root) return;
+
+    const [id0, id1, id2] = state.spreadIds;
+    const c0 = getCard(id0);
+    const c1 = getCard(id1);
+    const c2 = getCard(id2);
+    const p12 = describePairOptical(id0, id1);
+    const p23 = describePairOptical(id1, id2);
+    const syn = analyzeSpreadCombination(c0, c1, c2, p12, p23, state.spreadMode);
+
+    // Dominant colors across the 3 drawn cards
+    const colorCounts = {};
+    [id0, id1, id2].forEach((id) => {
+      CARD_OPTICAL[id].colors.forEach((cid) => {
+        colorCounts[cid] = (colorCounts[cid] || 0) + 1;
+      });
+    });
+    const topColors = Object.entries(colorCounts)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 4)
+      .map(([cid, count]) => ({ col: getColor(cid), count }));
+
+    const optionsHtml = (selectedId) =>
+      ARCANA_DATA.map(
+        (c) => `<option value="${c.id}" ${c.id === selectedId ? "selected" : ""}>${escapeHtml(c.numeral)} ${escapeHtml(c.czechName)}</option>`
+      ).join("");
+
+    const slotHtml = (posLabel, card, slotIdx) => {
+      const opt = CARD_OPTICAL[card.id];
+      const isPicking = state.pickerOpen && state.pickerSlot === slotIdx;
+      return `
+        <div class="spread-slot ${isPicking ? "active-pick" : ""}">
+          <div class="spread-pos-label">${posLabel}</div>
+          <img src="${card.image}" alt="${escapeHtml(card.czechName)}" data-open-card="${card.id}" title="Klikni pro detail karty" />
+          <span class="gaze-pill">
+            <span class="gaze-arrow">${escapeHtml(opt.gazeArrow)}</span>
+            <span>${escapeHtml(opt.gazeLabel.split(" (")[0])}</span>
+          </span>
+          <select class="spread-select" data-slot="${slotIdx}" aria-label="${posLabel}">
+            ${optionsHtml(card.id)}
+          </select>
+          <button class="btn spread-slot-pick-btn" data-pick-slot="${slotIdx}" type="button">
+            ${isPicking ? "✓ Vybírám tuto pozici" : "Vybrat z karet"}
+          </button>
+        </div>
+      `;
+    };
+
+    const pickerHtml = state.pickerOpen
+      ? `
+      <div class="real-picker-panel" id="real-picker-panel">
+        <div class="real-picker-head">
+          <div>
+            <h3>Naklikej karty z reálného výkladu</h3>
+            <p style="margin:2px 0 0; font-size:13px; color:var(--ink-muted);">
+              Klikni postupně na karty, které jsi vytáhl ze svého balíčku — pozice se automaticky posune (1 → 2 → 3).
+            </p>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div class="real-picker-steps">
+              ${[0, 1, 2]
+                .map(
+                  (idx) => `
+                <button class="picker-slot-pill ${state.pickerSlot === idx ? "active" : ""}" data-picker-target="${idx}" type="button">
+                  ${idx + 1}. karta: ${escapeHtml(getCard(state.spreadIds[idx]).czechName)}
+                </button>
+              `
+                )
+                .join("")}
+            </div>
+            <button class="btn btn-primary" id="btn-picker-done" type="button" style="padding:6px 14px; font-size:12.5px;">Hotovo ✓</button>
+          </div>
+        </div>
+        <div class="real-picker-grid">
+          ${ARCANA_DATA.map((c) => {
+            const posMatches = [];
+            state.spreadIds.forEach((sid, sIdx) => {
+              if (sid === c.id) posMatches.push(sIdx + 1);
+            });
+            const inSpread = posMatches.length > 0;
+            const isCurrent = state.spreadIds[state.pickerSlot] === c.id;
+            return `
+              <button class="picker-card-btn ${inSpread ? "in-spread" : ""} ${isCurrent ? "is-current-slot" : ""}" data-pick-card-id="${c.id}" type="button">
+                ${inSpread ? `<span class="picker-pos-badge">${posMatches.join(",")}</span>` : ""}
+                <img src="${c.image}" alt="${escapeHtml(c.czechName)}" loading="lazy" />
+                <span class="picker-card-num">${escapeHtml(c.numeral)}</span>
+                <span class="picker-card-name">${escapeHtml(c.czechName)}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      </div>
+      `
+      : "";
+
+    const duetsHtml = syn.duetsFound
+      .map(
+        ({ duet, where }) => `
+      <div class="duet-alert-box">
+        <div class="mode-tag" style="margin-bottom:4px;">✦ Zrcadlo desítkových řad ve výkladu (${escapeHtml(where)})</div>
+        <h3>${escapeHtml(duet.title)} — ${escapeHtml(duet.subtitle)}</h3>
+        <p>${escapeHtml(duet.description)}</p>
+      </div>
+    `
+      )
+      .join("");
+
+    root.innerHTML = `
+      <div class="spread-toolbar">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary" id="btn-spread-random" type="button">✦ Vytáhnout náhodné 3 karty</button>
+          <button class="btn ${state.pickerOpen ? "btn-gold" : ""}" id="btn-toggle-picker" type="button">
+            ${state.pickerOpen ? "Skrýt výběr karet" : "🃏 Naklikat vlastní karty z reality"}
+          </button>
+          <button class="btn" id="btn-spread-demo-fw" type="button">Ukázka: Blázen → Svět</button>
+          <button class="btn" id="btn-spread-demo-wf" type="button">Prohodit: Svět → Blázen</button>
+        </div>
+
+        <div class="segmented" role="tablist" aria-label="Význam 3 pozic">
+          <button class="seg-btn ${state.spreadMode === "timeline" ? "active" : ""}" data-spread-mode="timeline" type="button">Minulost · Přítomnost · Budoucnost</button>
+          <button class="seg-btn ${state.spreadMode === "advice" ? "active" : ""}" data-spread-mode="advice" type="button">Situace · Rada · Výsledek</button>
+        </div>
+      </div>
+
+      ${pickerHtml}
+
+      <div class="spread-stage">
+        ${slotHtml(syn.roles[0].short, c0, 0)}
+        <div class="spread-connector">
+          <span>${p12.symbol}</span>
+          <small>${escapeHtml(p12.short)}</small>
+        </div>
+        ${slotHtml(syn.roles[1].short, c1, 1)}
+        <div class="spread-connector">
+          <span>${p23.symbol}</span>
+          <small>${escapeHtml(p23.short)}</small>
+        </div>
+        ${slotHtml(syn.roles[2].short, c2, 2)}
+      </div>
+
+      <!-- CELKOVÝ VÝKLAD TROJICE (SYNTÉZA & UČENÍ KOMBINACÍ) -->
+      <section class="synthesis-hero">
+        <h2>Celkový výklad trojice (Syntéza kombinace)</h2>
+        <p class="synthesis-lead">${escapeHtml(syn.storyLead)}</p>
+        <p style="margin:0; font-size:14px; color:var(--ink-muted);">${escapeHtml(syn.opticalBridge)}</p>
+      </section>
+
+      ${duetsHtml}
+
+      <div class="synthesis-cards-row">
+        ${[c0, c1, c2]
+          .map(
+            (card, idx) => `
+          <article class="synthesis-pos-card">
+            <div class="synthesis-pos-head">
+              <div>
+                <div class="synthesis-pos-role">${escapeHtml(syn.roles[idx].lead)}</div>
+                <h3 class="synthesis-pos-title">${card.numeral !== "—" ? `${escapeHtml(card.numeral)} · ` : ""}${escapeHtml(card.czechName)}</h3>
+                <div class="synthesis-pos-sub">${escapeHtml(card.subtitle)}</div>
+              </div>
+              <button class="mini-arc-chip" data-open-card="${card.id}" type="button">Detail →</button>
+            </div>
+            <div class="keywords-wrap" style="gap:5px;">
+              ${card.keywords.slice(0, 3).map((kw) => `<span class="kw-chip" style="font-size:11.5px; padding:2px 8px;">${escapeHtml(kw)}</span>`).join("")}
+            </div>
+            <p class="synthesis-pos-text">${escapeHtml(card.inReading)}</p>
+          </article>
+        `
+          )
+          .join("")}
+      </div>
+
+      <div class="combo-insights-grid">
+        <section class="info-panel">
+          <h2>Co říká kombinace čísel a řad</h2>
+          <ul class="symbol-list">
+            <li><strong>${escapeHtml(syn.numArcTitle)}:</strong> ${escapeHtml(syn.numArcText)}</li>
+            <li><strong>Rovnováha desítkových řad:</strong> ${escapeHtml(syn.seriesNote)}</li>
+            ${syn.specialNotes.map((n) => `<li><strong>Klíčová arkána:</strong> ${escapeHtml(n)}</li>`).join("")}
+          </ul>
+        </section>
+
+        <section class="info-panel">
+          <h2>Čtyři centra člověka v této kombinaci</h2>
+          <p style="margin-bottom:10px;">${escapeHtml(syn.centerSummary)}</p>
+          <ul class="symbol-list">
+            ${[c0, c1, c2]
+              .map(
+                (card, idx) =>
+                  `<li><strong>${idx + 1}. ${escapeHtml(card.czechName)}:</strong> ${escapeHtml(CARD_OPTICAL[card.id].center)}</li>`
+              )
+              .join("")}
+          </ul>
+        </section>
+      </div>
+
+      <!-- VIZUÁLNÍ (OPTICKÝ) VÝKLAD -->
+      <div class="optical-analysis-grid">
+        <section class="info-panel">
+          <h2>Vizuální výklad: Optický dialog pohledů</h2>
+          <ul class="symbol-list">
+            <li><strong>Mezi 1. a 2. kartou (${escapeHtml(p12.symbol)}):</strong> ${escapeHtml(p12.text)}</li>
+            <li><strong>Mezi 2. a 3. kartou (${escapeHtml(p23.symbol)}):</strong> ${escapeHtml(p23.text)}</li>
+          </ul>
+        </section>
+
+        <section class="info-panel">
+          <h2>Vizuální výklad: Barevná dominance</h2>
+          <p style="margin-bottom:12px; font-size:13.5px; color:var(--ink-muted);">
+            Kliknutím na barvu otevřeš její plný význam (světlo i stín) v Optickém jazyce a můžeš se jedním klikem vrátit zpět:
+          </p>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            ${topColors
+              .map(
+                ({ col, count }) => `
+              <div style="display:flex; gap:10px; align-items:flex-start;">
+                <button class="color-dot-btn" data-jump-color="${col.id}" type="button" style="flex-shrink:0;">
+                  <span class="color-swatch-dot" style="background:${col.hex}; border:1px solid ${col.border};"></span>
+                  <span>${escapeHtml(col.name)} (${count}×)</span>
+                </button>
+                <div style="font-size:13px; color:var(--ink); padding-top:2px;">
+                  ${escapeHtml(col.positive)}
+                </div>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+        </section>
+      </div>
+
+      <section class="poetic-panel" style="margin-top:16px;">
+        <h2>Poetický krok pro tento výklad (podle středové karty ${escapeHtml(c1.czechName)})</h2>
+        <p>${escapeHtml(CARD_OPTICAL[c1.id].poeticAct)}</p>
+      </section>
+
+      <section class="study-prompts-box">
+        <h3>Otázky pro trénink vlastního výkladu</h3>
+        <ul class="symbol-list">
+          ${syn.studyQuestions.map((q) => `<li>${escapeHtml(q)}</li>`).join("")}
+        </ul>
+      </section>
+    `;
+
+    // Bindings
+    document.getElementById("btn-spread-random").addEventListener("click", () => {
+      state.spreadIds = shuffle(ARCANA_DATA.map((c) => c.id)).slice(0, 3);
+      renderSpread();
+    });
+    document.getElementById("btn-toggle-picker").addEventListener("click", () => {
+      state.pickerOpen = !state.pickerOpen;
+      if (state.pickerOpen) state.pickerSlot = 0;
+      renderSpread();
+    });
+    document.getElementById("btn-spread-demo-fw").addEventListener("click", () => {
+      state.spreadIds = [0, 8, 21];
+      renderSpread();
+    });
+    document.getElementById("btn-spread-demo-wf").addEventListener("click", () => {
+      state.spreadIds = [21, 13, 0];
+      renderSpread();
+    });
+
+    root.querySelectorAll("[data-spread-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.spreadMode = btn.dataset.spreadMode;
+        renderSpread();
+      });
+    });
+
+    root.querySelectorAll(".spread-select").forEach((sel) => {
+      sel.addEventListener("change", (e) => {
+        const idx = Number(e.target.dataset.slot);
+        state.spreadIds[idx] = Number(e.target.value);
+        renderSpread();
+      });
+    });
+
+    root.querySelectorAll("[data-pick-slot]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.pickerSlot = Number(btn.dataset.pickSlot);
+        state.pickerOpen = true;
+        renderSpread();
+        const panel = document.getElementById("real-picker-panel");
+        if (panel) panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    });
+
+    root.querySelectorAll("[data-picker-target]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.pickerSlot = Number(btn.dataset.pickerTarget);
+        renderSpread();
+      });
+    });
+
+    const pickerDoneBtn = document.getElementById("btn-picker-done");
+    if (pickerDoneBtn) {
+      pickerDoneBtn.addEventListener("click", () => {
+        state.pickerOpen = false;
+        renderSpread();
+      });
+    }
+
+    root.querySelectorAll("[data-pick-card-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const chosenId = Number(btn.dataset.pickCardId);
+        state.spreadIds[state.pickerSlot] = chosenId;
+        if (state.pickerSlot < 2) {
+          state.pickerSlot += 1;
+        }
+        renderSpread();
+      });
+    });
+
+    root.querySelectorAll("[data-open-card]").forEach((el) => {
+      el.addEventListener("click", () => openCardDetail(Number(el.dataset.openCard)));
+    });
+
+    root.querySelectorAll("[data-jump-color]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        pushNavSnapshot();
+        state.opticalTab = "colors";
+        state.selectedColorId = btn.dataset.jumpColor;
+        updateOpticalTabUI();
+        switchView("optical");
+      });
+    });
+  }
+
   function drawRandomCard() {
     const flipCard = document.getElementById("flip-card");
     const imgEl = document.getElementById("draw-card-img");
@@ -1503,6 +1874,23 @@
         state.opticalTab = btn.dataset.opticalTab;
         state.selectedColorId = null;
         renderOptical();
+      });
+    });
+
+    // Quick jump from Optical Language to 3-Card Reading
+    const gotoSpreadBtn = document.getElementById("btn-optical-goto-spread");
+    if (gotoSpreadBtn) {
+      gotoSpreadBtn.addEventListener("click", () => {
+        state.drawTab = "spread";
+        switchView("draw", { clearStack: true });
+      });
+    }
+
+    // Segmented sub-tabs (Výklad & Karta dne)
+    document.querySelectorAll("[data-draw-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.drawTab = btn.dataset.drawTab;
+        renderDrawView();
       });
     });
 
