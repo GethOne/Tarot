@@ -493,8 +493,23 @@
           }
 
           <section class="info-panel">
-            <h2>Ve výkladu (světlo i stín)</h2>
-            <p>${escapeHtml(card.inReading)}</p>
+            <h2>Ve výkladu: Světlo i stinná podstata</h2>
+            <div class="light-shadow-grid">
+              <div class="polarity-box polarity-light">
+                <h3>☀ Světlá stránka (dar a potenciál)</h3>
+                <p>${escapeHtml(card.inReading)}</p>
+              </div>
+              <div class="polarity-box polarity-shadow">
+                <h3>☾ Stinná podstata (blok, přebytek či past)</h3>
+                <div class="shadow-chips">
+                  ${(CARD_SHADOWS[card.id]?.keywords || [])
+                    .map((kw) => `<span class="shadow-chip">${escapeHtml(kw)}</span>`)
+                    .join("")}
+                </div>
+                <p>${escapeHtml(CARD_SHADOWS[card.id]?.summary || "")}</p>
+                <p class="shadow-warning-line"><strong>Na co si dát pozor:</strong> ${escapeHtml(CARD_SHADOWS[card.id]?.warning || "")}</p>
+              </div>
+            </div>
           </section>
 
           <section class="info-panel">
@@ -1606,8 +1621,9 @@
 
       <div class="synthesis-cards-row">
         ${[c0, c1, c2]
-          .map(
-            (card, idx) => `
+          .map((card, idx) => {
+            const sh = CARD_SHADOWS[card.id];
+            return `
           <article class="synthesis-pos-card">
             <div class="synthesis-pos-head">
               <div>
@@ -1621,11 +1637,40 @@
               ${card.keywords.slice(0, 3).map((kw) => `<span class="kw-chip" style="font-size:11.5px; padding:2px 8px;">${escapeHtml(kw)}</span>`).join("")}
             </div>
             <p class="synthesis-pos-text">${escapeHtml(card.inReading)}</p>
+            ${
+              sh
+                ? `
+            <div class="pos-shadow-note">
+              <strong>☾ Ve stínu (${escapeHtml(sh.keywords.slice(0, 3).join(" · "))}):</strong> ${escapeHtml(sh.warning)}
+            </div>
+            `
+                : ""
+            }
           </article>
-        `
-          )
+        `;
+          })
           .join("")}
       </div>
+
+      <section class="spread-shadow-panel">
+        <h2>☾ Stinná rovina a pasti této kombinace</h2>
+        <p style="margin:0 0 10px;">
+          Každá arkána nese světlo i stín (přebytek, nedostatek nebo past ega). Pokud se situace zadrhává nebo cítíš napětí, zkontroluj tyto tři stinné roviny:
+        </p>
+        <ul class="symbol-list">
+          ${[c0, c1, c2]
+            .map((card, idx) => {
+              const sh = CARD_SHADOWS[card.id];
+              return `<li><strong>${idx + 1}. ${escapeHtml(card.czechName)} (${escapeHtml(syn.roles[idx].lead)}):</strong> ${escapeHtml(sh ? sh.summary : "")}</li>`;
+            })
+            .join("")}
+          ${
+            topColors[0]
+              ? `<li><strong>Stín dominantní barvy (${escapeHtml(topColors[0].col.name)}):</strong> ${escapeHtml(topColors[0].col.negative)}</li>`
+              : ""
+          }
+        </ul>
+      </section>
 
       <div class="combo-insights-grid">
         <section class="info-panel">
@@ -1662,9 +1707,9 @@
         </section>
 
         <section class="info-panel">
-          <h2>Vizuální výklad: Barevná dominance</h2>
+          <h2>Vizuální výklad: Barevná dominance (světlo i stín)</h2>
           <p style="margin-bottom:12px; font-size:13.5px; color:var(--ink-muted);">
-            Kliknutím na barvu otevřeš její plný význam (světlo i stín) v Optickém jazyce a můžeš se jedním klikem vrátit zpět:
+            Kliknutím na barvu otevřeš její plný popis v Optickém jazyce a můžeš se jedním klikem vrátit zpět:
           </p>
           <div style="display:flex; flex-direction:column; gap:10px;">
             ${topColors
@@ -1676,7 +1721,8 @@
                   <span>${escapeHtml(col.name)} (${count}×)</span>
                 </button>
                 <div style="font-size:13px; color:var(--ink); padding-top:2px;">
-                  ${escapeHtml(col.positive)}
+                  <div><strong style="color:var(--sage);">☀</strong> ${escapeHtml(col.positive)}</div>
+                  <div style="color:var(--ink-muted);"><strong style="color:var(--vermilion);">☾</strong> ${escapeHtml(col.negative)}</div>
                 </div>
               </div>
             `
@@ -1802,6 +1848,7 @@
       detailBtn.style.display = "inline-flex";
 
       const opt = CARD_OPTICAL[card.id];
+      const sh = CARD_SHADOWS[card.id];
       resultEl.innerHTML = `
         <div class="voice-panel" style="margin-bottom:14px;">
           <h2>${card.numeral !== "—" ? `${escapeHtml(card.numeral)} · ` : ""}${escapeHtml(card.czechName)} — ${escapeHtml(card.subtitle)}</h2>
@@ -1812,15 +1859,34 @@
           <p>${escapeHtml(opt.poeticAct)}</p>
         </div>
         <div class="info-panel">
-          <h2>Poselství a optický podpis</h2>
-          <div class="optical-meta-strip" style="margin-bottom:10px;">
+          <h2>Poselství, stinná stránka a optický podpis</h2>
+          <div class="optical-meta-strip" style="margin-bottom:12px;">
             <span class="gaze-pill">
               <span class="gaze-arrow">${escapeHtml(opt.gazeArrow)}</span>
               <span>${escapeHtml(opt.gazeLabel)}</span>
             </span>
             <span class="tag-pill lapis">${escapeHtml(opt.center)}</span>
           </div>
-          <p>${escapeHtml(card.inReading)}</p>
+          <div class="light-shadow-grid">
+            <div class="polarity-box polarity-light">
+              <h3>☀ Světlé poselství</h3>
+              <p>${escapeHtml(card.inReading)}</p>
+            </div>
+            ${
+              sh
+                ? `
+            <div class="polarity-box polarity-shadow">
+              <h3>☾ Stinná stránka (na co si dát pozor)</h3>
+              <div class="shadow-chips">
+                ${sh.keywords.map((kw) => `<span class="shadow-chip">${escapeHtml(kw)}</span>`).join("")}
+              </div>
+              <p>${escapeHtml(sh.summary)}</p>
+              <p class="shadow-warning-line"><strong>Dnešní výstraha:</strong> ${escapeHtml(sh.warning)}</p>
+            </div>
+            `
+                : ""
+            }
+          </div>
         </div>
       `;
       resultEl.classList.add("show");

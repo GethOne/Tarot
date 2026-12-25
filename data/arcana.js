@@ -700,3 +700,119 @@ const OPTICAL_QUESTIONS = [
     explanation: "Na kartě XVIII Luna kapky stoupají vzhůru — na rozdíl od Slunce (XVIIII), odkud kapky prší dolů. Luna představuje magnetickou přitažlivost a vnímavost Kosmické Matky."
   }
 ];
+
+// Stinná podstata (bloky, přebytky, nedostatky a pasti ega) pro všech 22 Velkých arkán
+// podle knihy „Cesta Tarotu“ (Alejandro Jodorowsky & Marianne Costa)
+const CARD_SHADOWS = {
+  0: {
+    keywords: ["Bloudění bez cíle", "Únik z reality", "Roztěkanost", "Neukotvenost", "Šílenství"],
+    summary: "Obrovská energie Blázna bez směru se mění v bezcílné těkání, chronický útěk před odpovědností, závazky či intimitou. V přebytku vede k chaosu, unáhlenosti a ztrátě kontaktu se zemí; v nedostatku k panickému strachu ze změny a pocitu, že nemáš dost sil vykročit.",
+    warning: "Pozor na útěk ze situace dřív, než ji dožiješ, nebo na rozptýlení energie do deseti směrů najednou."
+  },
+  1: {
+    keywords: ["Manipulace", "Kejklířství", "Nerozhodnost", "Nedospělost", "Sebeklam"],
+    summary: "Mág ve stínu zneužívá svou chytrost k obelhávání sebe i druhých — stává se z něj podvodník, šarlatán nebo věčný začátečník, který má stůl plný nástrojů, ale nedokáže si vybrat jedinou cestu. Může také ukazovat na pocit bezmoci („nemám na to“) a odkládání prvního kroku.",
+    warning: "Hlídej si prázdné sliby, hraní her a nekonečné plánování bez skutečné volby."
+  },
+  2: {
+    keywords: ["Chlad", "Dogmatická přísnost", "Tajnůstkářství", "Potlačený cit", "Izolace"],
+    summary: "Stinná Velekněžka se uzavírá za závoj v ledové nedotknutelnosti, moralizování a strachu z tělesnosti či vášně. Místo moudrého ticha přichází zahořklé mlčení, skrývání pravdy, frigidita nebo přehnaná kontrola (archetyp chladné, přísné matky či babičky, která brání životu rozkvést).",
+    warning: "Pozor na přemíru opatrnosti, chladný odstup a odkládání života pod záminkou, že ‚ještě není čas‘."
+  },
+  3: {
+    keywords: ["Rozmařilost", "Tvůrčí chaos", "Marnivost", "Povrchnost", "Přehlcenost"],
+    summary: "Když tvůrčí výbuch Císařovny ztratí uzemnění, promění se v rozptýlenost, rozmazlenost, potřebu neustálého obdivu nebo nedokončené projekty. Ve stínu může znamenat i zablokovanou tvořivost, stud za vlastní tělo a potlačenou radost ze života.",
+    warning: "Dej pozor na zbytečné plýtvání energií, marnivost nebo začínání věcí bez vůle je dotáhnout."
+  },
+  4: {
+    keywords: ["Tyranie", "Rigidita", "Strach ze změny", "Kontrola", "Role oběti"],
+    summary: "Císař ve stínu zaměňuje sílu za tvrdou kontrolu, autoritářství, neústupnost a chladný materialismus. Často odhaluje strach ztratit pevnou půdu pod nohama — nebo naopak druhý extrém: pocit bezmoci, neschopnost vymezit hranice a podřízenost cizí autoritě.",
+    warning: "Pozor na potřebu mít všechno pod absolutní kontrolou, tvrdohlavost nebo neochotu pustit starý řád."
+  },
+  5: {
+    keywords: ["Dogmatismus", "Pokrytectví", "Falešný guru", "Slepá poslušnost", "Moralizování"],
+    summary: "Místo stavitele mostů se stinný Papež stává strážcem mrtvých pravidel, předsudků a falešné morálky. Káže vodu a pije víno, vnucuje druhým svou ‚jedinou pravdu‘, nebo se sám slepě podřizuje vnější autoritě, tradici či rodinnému dogmatu místo vlastní zkušenosti.",
+    warning: "Prověř, zda se neřídíš jen cizími pravidly a ‚tím, co se sluší‘, místo živého vnitřního smyslu."
+  },
+  6: {
+    keywords: ["Citové váhání", "Trojúhelník", "Žárlivost", "Strach z volby", "Závislost na přijetí"],
+    summary: "Stín Zamilovaného je rozervanost srdce: neschopnost se rozhodnout, uvíznutí v milostném nebo rodinném trojúhelníku (např. pouto k matce bránící dospělému vztahu), povrchní flirtování ze strachu z hloubky nebo podřizování se druhým jen proto, abychom byli milováni.",
+    warning: "Pozor na nerozhodnost, dvojí hru a obětování vlastních citů pro klid nebo souhlas okolí."
+  },
+  7: {
+    keywords: ["Bezhlavý spěch", "Pýcha", "Ztráta směru", "Agresivní ambice", "Strach vyjet"],
+    summary: "Vůz bez vnitřní rovnováhy se buď řítí kupředu za úspěchem přes mrtvoly (arogance, workoholismus, potřeba neustále dokazovat svou cenu), nebo naopak stojí na místě, protože jeho dva koně táhnou každý jinam a člověk se bojí převzít otěže vlastního života.",
+    warning: "Zkontroluj, zda opravdu víš, kam jedeš — a zda svou silou nepřejíždíš sebe nebo ostatní."
+  },
+  8: {
+    keywords: ["Tvrdý soudce", "Sebekritika", "Perfekcionismus", "Pomstychtivost", "Chladná přísnost"],
+    summary: "Stinná Spravedlnost zvedá meč bez soucitu: mění se v nemilosrdného vnitřního kritika, posedlost dokonalostí, černobílé vidění světa a neustálé účtování křivd. V druhém extrému vede k pocitu viny, nespravedlnosti nebo k neochotě nést odpovědnost za své činy.",
+    warning: "Pozor na přílišnou přísnost k sobě i druhým, lpění na ‚správnosti‘ a hledání viníka."
+  },
+  9: {
+    keywords: ["Osamělost", "Útěk ze světa", "Zatrpklost", "Strach z budoucnosti", "Slepé lpění na minulosti"],
+    summary: "Když se moudrá samota Poustevníka překlopí do stínu, stává se z ní bolestná izolace, nedůvěra k lidem, cynismus a uzavření se do vlastní ulity. Lucerna pak nesvítí na cestu, ale jen dokola osvětluje staré rány a křivdy minulosti.",
+    warning: "Hlídej si, zda tvé stažení do ústraní léčí, nebo jestli jen utíkáš před blízkostí a životem."
+  },
+  10: {
+    keywords: ["Bludný kruh", "Opakování chyb", "Pasivita", "Hazard", "Strach z konce cyklu"],
+    summary: "Kolo štěstí ve stínu znamená uvíznutí v opakujících se vzorcích (stále stejné vztahy, chyby či krize), pasivní čekání na ‚zázrak zvenčí‘ nebo spoléhání na slepou náhodu. Člověk se bojí pustit starý cyklus, a tak se jen točí dokola bez skutečného posunu.",
+    warning: "Pozor na opakování starého scénáře a alibistické ‚takový už je osud‘ bez vlastního zásahu."
+  },
+  11: {
+    keywords: ["Potlačený vztek", "Ztráta sebeovládání", "Násilí na sobě", "Pýcha síly", "Únava z tlaku"],
+    summary: "Síla ve stínu buď drtí svůj vlastní instinkt (přehnaná sebekontrola, stud za tělo, sexualitu a hněv), nebo naopak nechá šelmu vybuchnout bez vědomí (výbuchy vzteku, nutkavé chování, manipulace silou). Někdy značí vyčerpání z toho, že všechno ‚musíš zvládnout sám‘.",
+    warning: "Nebojuj proti vlastním instinktům hrubou silou, ale ani jim nepředávej slepé velení."
+  },
+  12: {
+    keywords: ["Role mučedníka", "Paralýza", "Sebeobětování", "Uvíznutí v minulosti", "Bezmoc"],
+    summary: "Viselce ve stínu nedrží provaz osudu, ale jeho vlastní pasivita a role oběti. Obětuje se druhým, aby získal lásku nebo pocit morální převahy, odkládá nutné rozhodnutí a trpí v nepohodlné situaci, přestože by se mohl sám odvázat a sestoupit na zem.",
+    warning: "Zeptej se upřímně: skutečně nemůžeš nic dělat, nebo ti bezmoc poskytuje skryté alibi?"
+  },
+  13: {
+    keywords: ["Strach ze ztráty", "Lpění na mrtvém", "Destruktivní hněv", "Nihilismus", "Nezpracovaný smutek"],
+    summary: "Bezejmenná arkána ve stínu bolí nejvíc tehdy, když se zuby nehty držíme toho, co už dávno skončilo — vyhořelého vztahu, práce nebo staré identity. Může také propuknout jako bezhlavá sebedestrukce, chladná krutost, cynismus a touha ‚všechno spálit‘ bez ohledu na to, co má zůstat živé.",
+    warning: "Pozor na křečovité lpění na minulosti i na slepou touhu zničit úplně všechno kolem."
+  },
+  14: {
+    keywords: ["Vlažnost", "Ztráta rovnováhy", "Kompromis za každou cenu", "Stagnace", "Rozpolcenost"],
+    summary: "Mírnost ve stínu se mění v bezkrevnou opatrnost, nerozhodné přešlapování mezi dvěma břehy a vyhýbání se potřebnému konfliktu. V opačném extrému ukazuje rozházenou energii, netrpělivost, přepínání sil a neschopnost najít vnitřní klid.",
+    warning: "Rozlišuj mezi skutečnou harmonií a zbabělým kompromisem, který jen dusí pravdu."
+  },
+  15: {
+    keywords: ["Závislost", "Posedlost", "Manipulace", "Toxická pouta", "Zneužití moci"],
+    summary: "Stinný Ďábel jsou řetězy, které jsme si sami nasadili: závislosti (na lidech, látkách, penězích, uznání), žárlivost, citové vydírání, strach z vlastní temnoty i zneužívání moci či sexuality. Člověk zůstává v nezdravém vztahu nebo práci ze strachu, že bez nich nepřežije.",
+    warning: "Podívej se zblízka na to, co tě drží na řetězu — a jakou cenu platíš za falešný pocit jistoty."
+  },
+  16: {
+    keywords: ["Katastrofismus", "Rozpad z pýchy", "Náhlý otřes", "Popírání krize", "Destrukce"],
+    summary: "Dům Boží ve stínu přichází jako tvrdý pád falešné věže ega, když jsme dlouho ignorovali varovné signály. Může se projevit jako panika, hněvivý výbuch, sebedestruktivní rozbití dobrých věcí nebo zoufalá snaha slepovat zdi, které už dávno praskly.",
+    warning: "Nezavírej oči před prasklinami v základech — dobrovolná změna bolí méně než nucený otřes."
+  },
+  17: {
+    keywords: ["Naivita", "Ztráta víry", "Vyčerpání z dávání", "Vzdálený ideál", "Sebepodceňování"],
+    summary: "Hvězda ve stínu buď rozdává svou energii až do naprostého vyhoření (pomáhá všem kromě sebe), nebo ztrácí naději a cítí se nehodná svého místa na světě. Někdy svádí k útěku do naivních iluzí a snění bez jediného praktického kroku.",
+    warning: "Dej pozor, abys nevyléval všechnu svou sílu do písku a nezapomínal přitom vyživovat i sebe."
+  },
+  18: {
+    keywords: ["Iluze", "Úzkost a strach", "Klam a sebepodvod", "Pohlcení minulostí", "Zmatek"],
+    summary: "Stinná Luna je bažinou nevědomých strachů, nočních můr, paranoie, nejasných tušení a rodinných tajemství. Člověk si plete vlastní projekce s realitou, podléhá náladovosti, citovému vydírání nebo se topí ve vzpomínkách a iluzích, ze kterých nevidí cestu ven.",
+    warning: "Ověřuj si fakta a nepleť si úzkostnou představu s realitou — mlha zkresluje rozměry."
+  },
+  19: {
+    keywords: ["Velikášství", "Narcismus", "Spalující ego", "Falešný optimismus", "Závislost na obdivu"],
+    summary: "Příliš mnoho Slunce spaluje: ve stínu se projevuje egocentrismem, potřebou být středem vesmíru, naivním ‚toxickým optimismem‘, který popírá bolest, nebo přehnanou idealizací partnera či otce. V nedostatku vede k pocitu, že si nezasloužíš radost ani úspěch.",
+    warning: "Hlídej si pýchu a snahu všechno přemalovat narůžovo místo upřímného pohledu."
+  },
+  20: {
+    keywords: ["Sebeodsuzování", "Strach z povolání", "Výčitky svědomí", "Ignorování volání", "Fanatismus"],
+    summary: "Soud ve stínu není osvobozením, ale tvrdým vnitřním tribunálem: přehnané výčitky, strach ze soudu druhých a neschopnost odpustit sobě ani minulosti. Může také znamenat, že jasně slyšíš volání ke změně, ale ze strachu si zacpáváš uši a zůstáváš v ‚hrobě‘ starého života.",
+    warning: "Přestaň se trestat za minulé chyby — ale ani neignoruj jasný budíček, který k tobě přichází."
+  },
+  21: {
+    keywords: ["Strach ze závěru", "Uzavřenost v bublině", "Prázdnota po úspěchu", "Nedotaženost", "Izolace dokonalosti"],
+    summary: "I Svět má svůj stín: ustrnutí v bezpečné bublině, strach uzavřít hotovou kapitolu a vykročit znovu jako začátečník, nebo pocit prázdnoty a ‚co teď?‘ po dosažení velkého cíle. Někdy ukazuje na věc těsně před dokončením, které chybí poslední krok.",
+    warning: "Nenech se uvěznit ve vlastní komfortní zóně a dotáhni rozdělaný cyklus až do čisté tečky."
+  }
+};
+

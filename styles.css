@@ -2210,8 +2210,131 @@ img {
 
 @media (max-width: 860px) {
   .synthesis-cards-row,
-  .combo-insights-grid {
+  .combo-insights-grid,
+  .light-shadow-grid {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Shadow Essence Panels (Detail, Spread & Daily) ---------- */
+.light-shadow-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.polarity-box {
+  border-radius: var(--radius-md);
+  padding: 15px 17px;
+  border: 1px solid var(--border);
+}
+
+.polarity-box h3 {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  margin: 0 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.polarity-box p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.58;
+}
+
+.polarity-light {
+  background: linear-gradient(135deg, #fffdf8 0%, #f6f1e4 100%);
+  border-left: 3px solid var(--gold);
+}
+
+.polarity-light h3 {
+  color: #7d5914;
+}
+
+.polarity-shadow {
+  background: linear-gradient(135deg, #271e1e 0%, #1c1718 100%);
+  border-color: rgba(196, 86, 74, 0.42);
+  border-left: 3px solid #c4564a;
+  color: #f4ebe6;
+}
+
+.polarity-shadow h3 {
+  color: #f3b5a9;
+}
+
+.polarity-shadow p {
+  color: #e4d6d0;
+}
+
+.shadow-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0 0 10px;
+}
+
+.shadow-chip {
+  font-size: 11.5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(196, 86, 74, 0.2);
+  border: 1px solid rgba(243, 181, 169, 0.35);
+  color: #f7cfc7;
+  font-weight: 600;
+}
+
+.shadow-warning-line {
+  margin-top: 10px !important;
+  padding-top: 9px;
+  border-top: 1px dashed rgba(243, 181, 169, 0.28);
+  font-size: 13px !important;
+  color: #f5d2c9 !important;
+}
+
+.pos-shadow-note {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #251d1d;
+  border-left: 3px solid #c4564a;
+  color: #eadcd6;
+  font-size: 12.8px;
+  line-height: 1.5;
+}
+
+.pos-shadow-note strong {
+  color: #f3b5a9;
+}
+
+.spread-shadow-panel {
+  background: linear-gradient(135deg, #261d1d 0%, #1b1617 100%);
+  border: 1px solid rgba(196, 86, 74, 0.45);
+  border-left: 4px solid #c4564a;
+  border-radius: var(--radius-md);
+  padding: 18px 22px;
+  margin-bottom: 18px;
+  color: #f4ebe6;
+  box-shadow: var(--shadow-sm);
+}
+
+.spread-shadow-panel h2 {
+  font-family: var(--font-serif);
+  font-size: 23px;
+  color: #f3b5a9;
+  margin: 0 0 8px;
+}
+
+.spread-shadow-panel p,
+.spread-shadow-panel li {
+  color: #e4d6d0;
+  font-size: 14px;
+}
+
+.spread-shadow-panel strong {
+  color: #f7cfc7;
+}
+
 
