@@ -7,6 +7,9 @@
   const state = {
     view: "guide",
     layout: "all", // 'all' | 'series' | 'unstudied'
+    opticalTab: "reading", // 'reading' | 'colors' | 'rules'
+    selectedColorId: null,
+    spreadIds: [0, 8, 21], // Výchozí 3-karetní optický výklad (Blázen · Spravedlnost · Svět)
     search: "",
     currentCardId: 0,
     studied: new Set(),
@@ -102,6 +105,10 @@
       .replace(/"/g, "&quot;");
   }
 
+  function getColor(id) {
+    return ELEVEN_COLORS.find((c) => c.id === id) || ELEVEN_COLORS[0];
+  }
+
   // ---------- View Routing ----------
   function switchView(viewName) {
     state.view = viewName;
@@ -115,6 +122,7 @@
     });
 
     if (viewName === "guide") renderGuide();
+    if (viewName === "optical") renderOptical();
     if (viewName === "duets") renderDuets();
     if (viewName === "quiz" && !state.quiz) showQuizMenu();
 
@@ -324,9 +332,37 @@
             <p>${escapeHtml(card.inReading)}</p>
           </section>
 
+          <section class="info-panel">
+            <h2>Optický podpis karty (pohled, barvy a centrum)</h2>
+            <div class="optical-meta-strip" style="margin-bottom:12px;">
+              <span class="gaze-pill">
+                <span class="gaze-arrow">${escapeHtml(CARD_OPTICAL[card.id].gazeArrow)}</span>
+                <span>${escapeHtml(CARD_OPTICAL[card.id].gazeLabel)}</span>
+              </span>
+              <span class="tag-pill lapis">${escapeHtml(CARD_OPTICAL[card.id].center)}</span>
+            </div>
+            <p style="margin-bottom:12px;">${escapeHtml(CARD_OPTICAL[card.id].gazeNote)}</p>
+            <div class="color-dots-row">
+              ${CARD_OPTICAL[card.id].colors
+                .map((cid) => {
+                  const col = getColor(cid);
+                  return `<button class="color-dot-btn" data-jump-color="${col.id}" type="button">
+                    <span class="color-swatch-dot" style="background:${col.hex}; border:1px solid ${col.border};"></span>
+                    <span>${escapeHtml(col.name)}</span>
+                  </button>`;
+                })
+                .join("")}
+            </div>
+          </section>
+
           <section class="voice-panel">
             <h2>Kdyby ${escapeHtml(card.czechName)} promluvil(a)…</h2>
             <blockquote class="voice-quote">${escapeHtml(card.voice)}</blockquote>
+          </section>
+
+          <section class="poetic-panel">
+            <h2>Poetický krok (inspirace psychomagií)</h2>
+            <p>${escapeHtml(CARD_OPTICAL[card.id].poeticAct)}</p>
           </section>
         </article>
       </div>
@@ -336,7 +372,313 @@
       openCardDetail(mirror.id);
     });
 
+    root.querySelectorAll("[data-jump-color]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.opticalTab = "colors";
+        state.selectedColorId = btn.dataset.jumpColor;
+        updateOpticalTabUI();
+        switchView("optical");
+      });
+    });
+
     switchView("detail");
+  }
+
+  // ---------- 2B. Optical Language & 3-Card Optical Reading ----------
+  function updateOpticalTabUI() {
+    document.querySelectorAll("[data-optical-tab]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.opticalTab === state.opticalTab);
+    });
+  }
+
+  function describePairOptical(leftId, rightId) {
+    const lCard = getCard(leftId);
+    const rCard = getCard(rightId);
+    const lg = CARD_OPTICAL[leftId].gaze;
+    const rg = CARD_OPTICAL[rightId].gaze;
+
+    if (lg === "right" && rg === "left") {
+      return {
+        symbol: "→ ←",
+        short: "Živý dialog",
+        text: `${lCard.czechName} (→) a ${rCard.czechName} (←) se dívají přímo na sebe! Vedou intenzivní rozhovor, vzájemně se přitahují a jejich energie se spojuje.`
+      };
+    }
+    if (lg === "left" && rg === "right") {
+      return {
+        symbol: "← →",
+        short: "Odvracejí se",
+        text: `${lCard.czechName} (←) a ${rCard.czechName} (→) se k sobě otáčejí zády — ukazuje to napětí, rozchod, opuštění starého nebo potřebu vědomě přemostit rozdíl mezi nimi.`
+      };
+    }
+    if (lg === "right" && rg === "right") {
+      return {
+        symbol: "→ →",
+        short: "Proud vpřed",
+        text: `${lCard.czechName} (→) předává svou energii dál k ${rCard.czechName} (→) — silný, plynulý pohyb kupředu do budoucnosti.`
+      };
+    }
+    if (lg === "left" && rg === "left") {
+      return {
+        symbol: "← ←",
+        short: "Pohled zpět",
+        text: `Obě karty (${lCard.czechName} i ${rCard.czechName}) se ohlížejí doleva — ${rCard.czechName} naslouchá kartě před sebou a obě společně zpracovávají minulost a kořeny.`
+      };
+    }
+    if (lg === "front" && rg === "front") {
+      return {
+        symbol: "◉ ◉",
+        short: "Dvojité zrcadlo",
+        text: `${lCard.czechName} i ${rCard.czechName} hledí zpříma na tebe — silná přímá výzva v přítomnosti, před kterou nelze uhnout.`
+      };
+    }
+    if (lg === "front") {
+      return {
+        symbol: rg === "left" ? "◉ ←" : "◉ →",
+        short: rg === "left" ? "Opora zprava" : "Impuls vpřed",
+        text: `${lCard.czechName} (◉) tě oslovuje zpříma v přítomnosti, zatímco ${rCard.czechName} (${CARD_OPTICAL[rightId].gazeArrow}) ${rg === "left" ? "na ni přímo reaguje a opírá se o ni" : "otevírá cestu dál do budoucnosti"}.`
+      };
+    }
+    return {
+      symbol: lg === "right" ? "→ ◉" : "← ◉",
+      short: lg === "right" ? "Cíl v přítomnosti" : "Otevřené zrcadlo",
+      text: `${lCard.czechName} (${CARD_OPTICAL[leftId].gazeArrow}) ${lg === "right" ? "směřuje svou energii přímo k" : "se ohlíží do minulosti před"} kartou ${rCard.czechName} (◉), která na tebe hledí zpříma.`
+    };
+  }
+
+  function renderOptical() {
+    const root = document.getElementById("optical-root");
+    updateOpticalTabUI();
+
+    if (state.opticalTab === "colors") {
+      root.innerHTML = `
+        <div class="info-panel" style="margin-bottom:20px;">
+          <h2>Jedenáctibarevná škála (Nebe · Horizont · Země)</h2>
+          <p>
+            V restaurovaném Marseillském tarotu má každá barva <strong>světlou i stínovou rovinu</strong>.
+            Světlejší odstíny (bílá, azurová, světle žlutá) patří <strong>Nebi a vědomí</strong>,
+            <strong>tělová</strong> tvoří lidský horizont uprostřed a tmavší či zemské barvy (červená, zelená, černá)
+            patří <strong>Zemi, vitalitě a hlubinám nevědomí</strong>. Kliknutím na kartu u barvy otevřeš její detail.
+          </p>
+        </div>
+        <div class="colors-grid">
+          ${ELEVEN_COLORS.map((col) => {
+            const isSel = state.selectedColorId === col.id;
+            return `
+              <article class="color-card ${isSel ? "selected" : ""}" id="color-card-${col.id}">
+                <div class="color-card-head">
+                  <div class="color-swatch-lg" style="background:${col.hex}; border:1px solid ${col.border};"></div>
+                  <div>
+                    <div class="color-realm">${escapeHtml(col.realm)} · ${escapeHtml(col.polarity)}</div>
+                    <h3>${escapeHtml(col.name)}</h3>
+                  </div>
+                </div>
+                <div class="color-meaning-row">
+                  <div class="color-pos"><strong>Světlo:</strong> ${escapeHtml(col.positive)}</div>
+                  <div class="color-neg"><strong>Stín:</strong> ${escapeHtml(col.negative)}</div>
+                </div>
+                <p style="margin:0; font-size:13px; color:var(--ink-muted);">${escapeHtml(col.note)}</p>
+                <div class="color-card-thumbs">
+                  ${col.cardIds
+                    .map((cid) => {
+                      const c = getCard(cid);
+                      return `<button class="mini-arc-chip" data-open-card="${c.id}" type="button">${escapeHtml(c.numeral)} ${escapeHtml(c.czechName)}</button>`;
+                    })
+                    .join("")}
+                </div>
+              </article>
+            `;
+          }).join("")}
+        </div>
+      `;
+
+      root.querySelectorAll("[data-open-card]").forEach((btn) => {
+        btn.addEventListener("click", () => openCardDetail(Number(btn.dataset.openCard)));
+      });
+
+      if (state.selectedColorId) {
+        const el = document.getElementById(`color-card-${state.selectedColorId}`);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      return;
+    }
+
+    if (state.opticalTab === "rules") {
+      root.innerHTML = `
+        <div class="rules-grid">
+          ${ORIENTATION_RULES.axes
+            .map(
+              (a) => `
+            <article class="rule-card">
+              <div class="rule-icon">${escapeHtml(a.icon)}</div>
+              <h3>${escapeHtml(a.title)}</h3>
+              <ul class="symbol-list">
+                ${a.points.map((pt) => `<li>${escapeHtml(pt)}</li>`).join("")}
+              </ul>
+            </article>
+          `
+            )
+            .join("")}
+        </div>
+
+        <div class="info-panel" style="margin-bottom:20px;">
+          <h2>Čtyři centra člověka (Mandala karty XXI Svět)</h2>
+          <p style="margin-bottom:16px;">
+            V Jodorowského pojetí tvoří celý Tarot jednu bytost se čtyřmi centry. Každé centrum má svůj živel,
+            svou barvu i svou bytost v rozích karty Svět:
+          </p>
+          <div class="centers-grid">
+            ${ORIENTATION_RULES.centers
+              .map(
+                (ct) => `
+              <div class="center-card">
+                <div class="color-realm">${escapeHtml(ct.suit)}</div>
+                <h4>${escapeHtml(ct.center)}</h4>
+                <div style="font-size:12px; font-weight:700; color:var(--lapis); margin-bottom:6px;">Barva: ${escapeHtml(ct.color)}</div>
+                <p style="margin:0; font-size:13.5px; color:var(--ink-muted);">${escapeHtml(ct.desc)}</p>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    // Default tab: 3-Card Optical Reading Simulator
+    const [id0, id1, id2] = state.spreadIds;
+    const c0 = getCard(id0);
+    const c1 = getCard(id1);
+    const c2 = getCard(id2);
+    const p12 = describePairOptical(id0, id1);
+    const p23 = describePairOptical(id1, id2);
+
+    // Dominant colors across the 3 drawn cards
+    const colorCounts = {};
+    [id0, id1, id2].forEach((id) => {
+      CARD_OPTICAL[id].colors.forEach((cid) => {
+        colorCounts[cid] = (colorCounts[cid] || 0) + 1;
+      });
+    });
+    const topColors = Object.entries(colorCounts)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 4)
+      .map(([cid, count]) => ({ col: getColor(cid), count }));
+
+    // Series balance
+    const firstCount = [c0, c1, c2].filter((c) => c.series === "first").length;
+    const secondCount = [c0, c1, c2].filter((c) => c.series === "second").length;
+    let seriesNote = "Vyvážený dialog mezi vnějším (hmotným) a vnitřním (hlubinným) světem.";
+    if (firstCount >= 2) seriesNote = "Převládá 1. desítková řada (I–X): těžiště výkladu je v konkrétních činech, vztazích a hmotné realitě.";
+    else if (secondCount >= 2) seriesNote = "Převládá 2. desítková řada (XI–XX): výklad se dotýká hlubokého nevědomí, proměny a duchovní cesty.";
+
+    const optionsHtml = (selectedId) =>
+      ARCANA_DATA.map(
+        (c) => `<option value="${c.id}" ${c.id === selectedId ? "selected" : ""}>${escapeHtml(c.numeral)} ${escapeHtml(c.czechName)}</option>`
+      ).join("");
+
+    const slotHtml = (posLabel, card, slotIdx) => {
+      const opt = CARD_OPTICAL[card.id];
+      return `
+        <div class="spread-slot">
+          <div class="spread-pos-label">${posLabel}</div>
+          <img src="${card.image}" alt="${escapeHtml(card.czechName)}" data-open-card="${card.id}" title="Klikni pro detail karty" />
+          <span class="gaze-pill">
+            <span class="gaze-arrow">${escapeHtml(opt.gazeArrow)}</span>
+            <span>${escapeHtml(opt.gazeLabel.split(" (")[0])}</span>
+          </span>
+          <select class="spread-select" data-slot="${slotIdx}" aria-label="${posLabel}">
+            ${optionsHtml(card.id)}
+          </select>
+        </div>
+      `;
+    };
+
+    root.innerHTML = `
+      <div class="spread-toolbar">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary" id="btn-spread-random" type="button">✦ Vytáhnout náhodné 3 karty</button>
+          <button class="btn" id="btn-spread-demo-fw" type="button">Ukázka: Blázen → Svět</button>
+          <button class="btn" id="btn-spread-demo-wf" type="button">Prohodit: Svět → Blázen</button>
+        </div>
+        <span style="font-size:12.5px; color:var(--ink-muted);">Tip: libovolnou kartu můžeš změnit v roletce nebo kliknutím otevřít její detail.</span>
+      </div>
+
+      <div class="spread-stage">
+        ${slotHtml("1 · Minulost / Kořeny (vlevo)", c0, 0)}
+        <div class="spread-connector">
+          <span>${p12.symbol}</span>
+          <small>${escapeHtml(p12.short)}</small>
+        </div>
+        ${slotHtml("2 · Přítomnost / Střed", c1, 1)}
+        <div class="spread-connector">
+          <span>${p23.symbol}</span>
+          <small>${escapeHtml(p23.short)}</small>
+        </div>
+        ${slotHtml("3 · Budoucnost / Směr (vpravo)", c2, 2)}
+      </div>
+
+      <div class="optical-analysis-grid">
+        <section class="info-panel">
+          <h2>Optický dialog pohledů</h2>
+          <ul class="symbol-list">
+            <li><strong>Mezi 1. a 2. kartou:</strong> ${escapeHtml(p12.text)}</li>
+            <li><strong>Mezi 2. a 3. kartou:</strong> ${escapeHtml(p23.text)}</li>
+            <li><strong>Rovnováha řad:</strong> ${escapeHtml(seriesNote)}</li>
+          </ul>
+        </section>
+
+        <section class="info-panel">
+          <h2>Barevná dominance výkladu</h2>
+          <p style="margin-bottom:12px; font-size:13.5px; color:var(--ink-muted);">
+            Které barvy z 11barevné škály propojují tyto 3 karty a nesou hlavní atmosféru?
+          </p>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            ${topColors
+              .map(
+                ({ col, count }) => `
+              <div style="display:flex; gap:10px; align-items:flex-start;">
+                <span class="color-swatch-dot" style="width:18px; height:18px; margin-top:3px; background:${col.hex}; border:1px solid ${col.border};"></span>
+                <div style="font-size:13.5px;">
+                  <strong>${escapeHtml(col.name)}</strong> <span style="color:var(--ink-soft);">(${count}× ve výkladu)</span> — ${escapeHtml(col.positive)}
+                </div>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+        </section>
+      </div>
+
+      <section class="poetic-panel" style="margin-top:16px;">
+        <h2>Poetický krok pro tento výklad (podle středové karty ${escapeHtml(c1.czechName)})</h2>
+        <p>${escapeHtml(CARD_OPTICAL[c1.id].poeticAct)}</p>
+      </section>
+    `;
+
+    document.getElementById("btn-spread-random").addEventListener("click", () => {
+      state.spreadIds = shuffle(ARCANA_DATA.map((c) => c.id)).slice(0, 3);
+      renderOptical();
+    });
+    document.getElementById("btn-spread-demo-fw").addEventListener("click", () => {
+      state.spreadIds = [0, 8, 21];
+      renderOptical();
+    });
+    document.getElementById("btn-spread-demo-wf").addEventListener("click", () => {
+      state.spreadIds = [21, 13, 0];
+      renderOptical();
+    });
+    root.querySelectorAll(".spread-select").forEach((sel) => {
+      sel.addEventListener("change", (e) => {
+        const idx = Number(e.target.dataset.slot);
+        state.spreadIds[idx] = Number(e.target.value);
+        renderOptical();
+      });
+    });
+    root.querySelectorAll("[data-open-card]").forEach((el) => {
+      el.addEventListener("click", () => openCardDetail(Number(el.dataset.openCard)));
+    });
   }
 
   // ---------- 3. Duets ----------
@@ -432,23 +774,41 @@
     };
   }
 
+  function buildOpticalLangQuestion(item) {
+    const shuffledOpts = shuffle(item.options);
+    const correctOpt = shuffledOpts.find((o) => o.correct);
+    return {
+      type: "optical_lang",
+      isTextMode: true,
+      badge: item.badge,
+      prompt: item.prompt,
+      isQuote: false,
+      correctId: correctOpt.id,
+      options: shuffledOpts,
+      explanation: item.explanation
+    };
+  }
+
   function generateQuiz(mode) {
     let questions = [];
     if (mode === "voice") {
       questions = shuffle(ARCANA_DATA).slice(0, 6).map(buildVoiceQuestion);
     } else if (mode === "optical") {
       questions = shuffle(OPTICAL_QUESTIONS).slice(0, 7).map(buildOpticalQuestion);
+    } else if (mode === "optical_lang") {
+      questions = shuffle(OPTICAL_READING_QUIZ).slice(0, 8).map(buildOpticalLangQuestion);
     } else if (mode === "mirror") {
       questions = shuffle(DUETS_DATA).slice(0, 6).map(buildMirrorQuestion);
     } else if (mode === "scenario") {
       questions = shuffle(ARCANA_DATA).slice(0, 6).map(buildScenarioQuestion);
     } else {
-      // Mixed Master Quiz: 10 varied questions
-      const voices = shuffle(ARCANA_DATA).slice(0, 3).map(buildVoiceQuestion);
-      const opticals = shuffle(OPTICAL_QUESTIONS).slice(0, 3).map(buildOpticalQuestion);
+      // Mixed Master Quiz: 10 varied questions across all 5 disciplines
+      const voices = shuffle(ARCANA_DATA).slice(0, 2).map(buildVoiceQuestion);
+      const opticals = shuffle(OPTICAL_QUESTIONS).slice(0, 2).map(buildOpticalQuestion);
+      const optLang = shuffle(OPTICAL_READING_QUIZ).slice(0, 2).map(buildOpticalLangQuestion);
       const mirrors = shuffle(DUETS_DATA).slice(0, 2).map(buildMirrorQuestion);
       const scenarios = shuffle(ARCANA_DATA).slice(3, 5).map(buildScenarioQuestion);
-      questions = shuffle([...voices, ...opticals, ...mirrors, ...scenarios]);
+      questions = shuffle([...voices, ...opticals, ...optLang, ...mirrors, ...scenarios]);
     }
 
     state.quiz = {
@@ -492,6 +852,37 @@
       `
       : "";
 
+    const optionsMarkup = q.isTextMode
+      ? `
+        <div class="quiz-text-options">
+          ${q.options
+            .map(
+              (opt) => `
+            <button class="quiz-text-opt" data-opt-id="${escapeHtml(opt.id)}" type="button">
+              ${escapeHtml(opt.label)}
+            </button>
+          `
+            )
+            .join("")}
+        </div>
+      `
+      : `
+        <div class="quiz-options-grid">
+          ${q.options
+            .map((optId) => {
+              const c = getCard(optId);
+              return `
+                <button class="quiz-opt-card" data-opt-id="${c.id}" type="button">
+                  <img src="${c.image}" alt="${escapeHtml(c.czechName)}" />
+                  <div class="quiz-opt-num">${escapeHtml(c.numeral)}</div>
+                  <div class="quiz-opt-title">${escapeHtml(c.czechName)}</div>
+                </button>
+              `;
+            })
+            .join("")}
+        </div>
+      `;
+
     container.innerHTML = `
       <div class="quiz-stage">
         <div class="quiz-top-meta">
@@ -510,20 +901,7 @@
           ${mirrorRefHtml}
         </div>
 
-        <div class="quiz-options-grid">
-          ${q.options
-            .map((optId) => {
-              const c = getCard(optId);
-              return `
-                <button class="quiz-opt-card" data-opt-id="${c.id}" type="button">
-                  <img src="${c.image}" alt="${escapeHtml(c.czechName)}" />
-                  <div class="quiz-opt-num">${escapeHtml(c.numeral)}</div>
-                  <div class="quiz-opt-title">${escapeHtml(c.czechName)}</div>
-                </button>
-              `;
-            })
-            .join("")}
-        </div>
+        ${optionsMarkup}
 
         <div class="quiz-feedback" id="quiz-feedback"></div>
       </div>
@@ -531,9 +909,15 @@
 
     document.getElementById("btn-quiz-exit").addEventListener("click", showQuizMenu);
 
-    container.querySelectorAll(".quiz-opt-card").forEach((btn) => {
-      btn.addEventListener("click", () => handleQuizAnswer(Number(btn.dataset.optId)));
-    });
+    if (q.isTextMode) {
+      container.querySelectorAll(".quiz-text-opt").forEach((btn) => {
+        btn.addEventListener("click", () => handleQuizAnswer(btn.dataset.optId));
+      });
+    } else {
+      container.querySelectorAll(".quiz-opt-card").forEach((btn) => {
+        btn.addEventListener("click", () => handleQuizAnswer(Number(btn.dataset.optId)));
+      });
+    }
   }
 
   function handleQuizAnswer(chosenId) {
@@ -553,7 +937,7 @@
       if (qState.streak > state.bestStreak) state.bestStreak = qState.streak;
     } else {
       qState.streak = 0;
-      if (!qState.missedIds.includes(q.correctId)) {
+      if (!q.isTextMode && !qState.missedIds.includes(q.correctId)) {
         qState.missedIds.push(q.correctId);
       }
     }
@@ -563,9 +947,10 @@
     const liveStreak = document.getElementById("quiz-live-streak");
     if (liveStreak) liveStreak.textContent = `${qState.streak} 🔥`;
 
-    document.querySelectorAll(".quiz-opt-card").forEach((btn) => {
+    const sel = q.isTextMode ? ".quiz-text-opt" : ".quiz-opt-card";
+    document.querySelectorAll(sel).forEach((btn) => {
       btn.disabled = true;
-      const id = Number(btn.dataset.optId);
+      const id = q.isTextMode ? btn.dataset.optId : Number(btn.dataset.optId);
       if (id === q.correctId) {
         btn.classList.add("correct");
       } else if (id === chosenId && !isCorrect) {
@@ -579,13 +964,17 @@
     const isLast = qState.index + 1 >= qState.questions.length;
     fb.className = `quiz-feedback show ${isCorrect ? "is-correct" : "is-wrong"}`;
     fb.innerHTML = `
-      <div class="quiz-feedback-head">${isCorrect ? "✓ Správně! Výborný vhled." : "✕ Tentokrát to byla jiná arkána."}</div>
+      <div class="quiz-feedback-head">${isCorrect ? "✓ Správně! Výborný vhled." : "✕ Tentokrát to nebylo ono."}</div>
       <p class="quiz-feedback-body">${escapeHtml(q.explanation)}</p>
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
         <button class="btn btn-primary" id="btn-quiz-next" type="button">
           ${isLast ? "Zobrazit vyhodnocení →" : "Další otázka →"}
         </button>
-        <button class="btn" id="btn-quiz-study-card" type="button">Prohlédnout kartu v průvodci</button>
+        ${
+          q.isTextMode
+            ? `<button class="btn" id="btn-quiz-open-optical" type="button">Otevřít Optický jazyk</button>`
+            : `<button class="btn" id="btn-quiz-study-card" type="button">Prohlédnout kartu v průvodci</button>`
+        }
       </div>
     `;
 
@@ -599,9 +988,17 @@
       }
     });
 
-    document.getElementById("btn-quiz-study-card").addEventListener("click", () => {
-      openCardDetail(q.correctId);
-    });
+    const studyBtn = document.getElementById("btn-quiz-study-card");
+    if (studyBtn) {
+      studyBtn.addEventListener("click", () => openCardDetail(q.correctId));
+    }
+    const optBtn = document.getElementById("btn-quiz-open-optical");
+    if (optBtn) {
+      optBtn.addEventListener("click", () => {
+        state.opticalTab = "colors";
+        switchView("optical");
+      });
+    }
   }
 
   function renderQuizSummary() {
@@ -678,13 +1075,25 @@
       drawBtn.textContent = "Vytáhnout jinou kartu";
       detailBtn.style.display = "inline-flex";
 
+      const opt = CARD_OPTICAL[card.id];
       resultEl.innerHTML = `
         <div class="voice-panel" style="margin-bottom:14px;">
           <h2>${card.numeral !== "—" ? `${escapeHtml(card.numeral)} · ` : ""}${escapeHtml(card.czechName)} — ${escapeHtml(card.subtitle)}</h2>
           <blockquote class="voice-quote">${escapeHtml(card.voice)}</blockquote>
         </div>
+        <div class="poetic-panel" style="margin-bottom:14px;">
+          <h2>Dnešní poetický krok</h2>
+          <p>${escapeHtml(opt.poeticAct)}</p>
+        </div>
         <div class="info-panel">
-          <h2>Poselství pro dnešní výklad</h2>
+          <h2>Poselství a optický podpis</h2>
+          <div class="optical-meta-strip" style="margin-bottom:10px;">
+            <span class="gaze-pill">
+              <span class="gaze-arrow">${escapeHtml(opt.gazeArrow)}</span>
+              <span>${escapeHtml(opt.gazeLabel)}</span>
+            </span>
+            <span class="tag-pill lapis">${escapeHtml(opt.center)}</span>
+          </div>
           <p>${escapeHtml(card.inReading)}</p>
         </div>
       `;
@@ -702,7 +1111,7 @@
 
   // ---------- UI Binding ----------
   function updateSegmentUI() {
-    document.querySelectorAll(".seg-btn").forEach((b) => {
+    document.querySelectorAll("[data-layout]").forEach((b) => {
       b.classList.toggle("active", b.dataset.layout === state.layout);
     });
   }
@@ -724,12 +1133,21 @@
       openCardDetail(nextUnstudied.id);
     });
 
-    // Segmented layout switch
-    document.querySelectorAll(".seg-btn").forEach((btn) => {
+    // Segmented layout switch (Guide)
+    document.querySelectorAll("[data-layout]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.layout = btn.dataset.layout;
         updateSegmentUI();
         renderGuide();
+      });
+    });
+
+    // Segmented sub-tabs (Optical Language)
+    document.querySelectorAll("[data-optical-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.opticalTab = btn.dataset.opticalTab;
+        state.selectedColorId = null;
+        renderOptical();
       });
     });
 
